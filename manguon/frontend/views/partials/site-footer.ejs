@@ -1,0 +1,33 @@
+<%
+  // Chân trang dùng chung cho các trang đã đăng nhập. Liên kết chỉ trỏ tới trang có thật theo vai trò.
+  const vt = user ? user.vai_tro : null;
+  const lienKet = vt === 'admin'
+    ? [['/admin', 'Bảng điều khiển'], ['/dotkhaosat', 'Đợt khảo sát'], ['/lophocphan', 'Lớp học phần'], ['/lienhe', 'Liên hệ từ người dùng']]
+    : vt === 'sinh_vien'
+      ? [['/sv/khao-sat', 'Danh sách khảo sát'], ['/thong-bao', 'Thông báo'], ['/lien-he', 'Gửi liên hệ'], ['/doi-mat-khau', 'Đổi mật khẩu']]
+      : vt === 'giang_vien'
+        ? [['/gv', 'Lớp của tôi'], ['/thong-bao', 'Thông báo'], ['/lien-he', 'Gửi liên hệ'], ['/doi-mat-khau', 'Đổi mật khẩu']]
+        : [['/dang-nhap', 'Đăng nhập'], ['/quen-mat-khau', 'Quên mật khẩu']];
+%>
+<footer class="site-footer">
+  <div class="sf-inner">
+    <div class="sf-col sf-about">
+      <h2 class="sf-h">Hệ thống khảo sát ý kiến sinh viên về chất lượng giảng dạy</h2>
+      <p>Đồ án cơ sở ngành, Khoa Công nghệ Thông tin, Trường Kỹ thuật và Công nghệ, Đại học Trà Vinh.</p>
+      <p>Sinh viên thực hiện: Dương Hữu Minh (DA24TTA).<br>Giảng viên hướng dẫn: ThS. Nguyễn Khắc Quốc.</p>
+    </div>
+    <div class="sf-col">
+      <h2 class="sf-h">Cam kết ẩn danh</h2>
+      <p>Phiếu trả lời không lưu mã sinh viên. Giảng viên và quản trị viên không xem được ai đã trả lời gì.</p>
+      <p>Kết quả chỉ hiện khi đợt khảo sát đã đóng và lớp có từ 3 phiếu trở lên.</p>
+    </div>
+    <nav class="sf-col" aria-label="Liên kết nhanh">
+      <h2 class="sf-h">Liên kết nhanh</h2>
+      <ul class="sf-links">
+        <% lienKet.forEach(function (l) { %><li><a href="<%= l[0] %>"><%= l[1] %></a></li>
+        <% }) %>
+      </ul>
+    </nav>
+  </div>
+  <div class="sf-bottom">© 2026 Dương Hữu Minh. Xây dựng bằng Node.js, Express, Chart.js và Nodemailer.</div>
+</footer>

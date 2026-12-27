@@ -1,0 +1,39 @@
+{
+  "name": "csn-da24tta-duonghuuminh-khaosat-nodejs",
+  "version": "1.0.0",
+  "description": "Hệ thống khảo sát ý kiến sinh viên về chất lượng giảng dạy (Node.js + Express + MySQL)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "test": "node --test --test-concurrency=1 test/app.test.js test/sv.test.js test/gd4.test.js",
+    "test:db": "node --test test/db.test.js",
+    "demo": "node db/demo/tao-du-lieu-demo.js",
+    "demo:xoa": "node db/demo/tao-du-lieu-demo.js --xoa",
+    "demo:lon": "node db/demo/tao-du-lieu-lon.js",
+    "demo:lon:xoa": "node db/demo/tao-du-lieu-lon.js --xoa"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "chart.js": "^4.6.2",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "mysql2": "^3.11.5",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  },
+  "overrides": {
+    "express-mysql-session": {
+      "mysql2": "$mysql2"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<div class="card pad form-card">
+  <form method="post" action="<%= action %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (errors._) { %><div class="alert alert-err"><%= errors._ %></div><% } %>
+    <div class="row2">
+      <div><%- include('../partials/field', { name: 'mssv', label: 'MSSV', value: sv.mssv, errors, req: true, hint: 'MSSV cũng là tên đăng nhập.' }) %></div>
+      <div><%- include('../partials/field', { name: 'lop_sinh_hoat', label: 'Lớp sinh hoạt', value: sv.lop_sinh_hoat, errors, req: true, hint: 'Ví dụ: DA24TTA' }) %></div>
+    </div>
+    <%- include('../partials/field', { name: 'ho_ten', label: 'Họ tên', value: sv.ho_ten, errors, req: true }) %>
+    <div class="row2">
+      <div><%- include('../partials/field', { name: 'email', label: 'Email', value: sv.email, errors, type: 'email', req: true }) %></div>
+      <div><%- include('../partials/field', { name: 'so_dien_thoai', label: 'Số điện thoại', value: sv.so_dien_thoai, errors, type: 'tel' }) %></div>
+    </div>
+    <% if (isNew) { %>
+      <%- include('../partials/field', { name: 'mat_khau', label: 'Mật khẩu ban đầu', value: '', errors, type: 'password', req: true, auto: 'new-password', hint: 'Sinh viên phải đổi khi đăng nhập lần đầu.' }) %>
+    <% } %>
+    <div class="form-actions">
+      <a class="btn btn-light" href="<%= isNew ? '/sinhvien' : '/sinhvien/' + sv.id %>">Hủy</a>
+      <button class="btn btn-success" type="submit">Lưu</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

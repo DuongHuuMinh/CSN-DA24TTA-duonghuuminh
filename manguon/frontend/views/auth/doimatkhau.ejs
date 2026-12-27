@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="card pad form-card hep">
+  <% if (batBuoc) { %>
+    <div class="alert mb16">Đây là lần đăng nhập đầu tiên hoặc mật khẩu vừa được đặt lại. Bạn cần đổi mật khẩu trước khi tiếp tục.</div>
+  <% } %>
+  <form method="post" action="/doi-mat-khau" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <%- include('../partials/field', { name: 'mat_khau_cu', label: 'Mật khẩu hiện tại', value: '', errors, type: 'password', req: true, auto: 'current-password' }) %>
+    <%- include('../partials/field', { name: 'mat_khau_moi', label: 'Mật khẩu mới', value: '', errors, type: 'password', req: true, auto: 'new-password', hint: 'Ít nhất 6 ký tự.' }) %>
+    <%- include('../partials/field', { name: 'nhap_lai', label: 'Nhập lại mật khẩu mới', value: '', errors, type: 'password', req: true, auto: 'new-password' }) %>
+    <div class="form-actions">
+      <% if (!batBuoc) { %><a class="btn btn-light" href="/">Hủy</a><% } %>
+      <button class="btn btn-success" type="submit">Đổi mật khẩu</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

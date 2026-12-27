@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<% const fmt = ngayGio; %>
+<div class="toolbar">
+  <p class="muted">Sinh viên chỉ làm được phiếu khi đợt ở trạng thái <b>Đang mở</b> và chưa qua hạn chót.</p>
+  <a class="btn btn-success" href="/dotkhaosat/them">+ Tạo đợt khảo sát</a>
+</div>
+<form class="bo-loc card" method="get" action="/dotkhaosat" role="search">
+  <div class="bo-loc-dau"><svg class="ico"><use href="#i-search"/></svg><b>Tìm kiếm</b></div>
+  <div class="bo-loc-luoi ba">
+    <label>Học kỳ<select class="inp" name="hk" data-autosubmit><option value="">Tất cả học kỳ</option>
+      <% hks.forEach(h => { %><option value="<%= h.id %>" <%= h.id === hk ? 'selected' : '' %>><%= h.ten %></option><% }) %></select></label>
+    <label>Trạng thái<select class="inp" name="tt" data-autosubmit><option value="">Tất cả trạng thái</option>
+      <% Object.keys(NHAN).forEach(k => { %><option value="<%= k %>" <%= k === tt ? 'selected' : '' %>><%= NHAN[k] %></option><% }) %></select></label>
+    <label>Tên đợt<input class="inp" type="search" name="q" value="<%= q %>" placeholder="Từ khóa trong tên đợt..." maxlength="100"></label>
+  </div>
+  <div class="bo-loc-cuoi">
+    <button class="btn btn-primary" type="submit">Lọc</button>
+    <% if (q || hk || tt) { %><a class="btn btn-light" href="/dotkhaosat">Xóa lọc</a><% } %>
+  </div>
+</form>
+<div class="card">
+  <div class="card-h"><b>Danh sách đợt khảo sát</b><span class="muted"><%= rows.length %> đợt</span></div>
+  <% if (!rows.length) { %><p class="empty"><%= (q || hk || tt) ? 'Không có đợt nào khớp bộ lọc.' : 'Chưa có đợt khảo sát nào.' %></p><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tên đợt</th><th>Học kỳ</th><th>Thời gian</th><th class="c">Số lớp</th><th>Đã nộp</th><th>Trạng thái</th></tr></thead>
+    <tbody><% rows.forEach(d => { %>
+      <tr>
+        <td><a class="link" href="/dotkhaosat/<%= d.id %>"><%= d.ten %></a></td>
+        <td><%= tenHocKy(d) %></td>
+        <td><%= fmt(d.ngay_bat_dau) %><br><span class="muted">đến <%= fmt(d.han_chot) %></span></td>
+        <td class="c"><%= d.so_lop %></td>
+        <td><%= d.da_nop %> / <%= d.can_nop %></td>
+        <td><%- include('../partials/dot-badge', { hien_thi: d.hien_thi, NHAN }) %></td>
+      </tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

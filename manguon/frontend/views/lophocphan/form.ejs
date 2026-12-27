@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<div class="card pad form-card">
+  <form method="post" action="<%= action %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <%- include('../partials/field', { name: 'ma_lop_hp', label: 'Mã lớp học phần', value: lop.ma_lop_hp, errors, req: true, hint: 'Ví dụ: 2627-773' }) %>
+    <%- include('../partials/select', { name: 'mon_hoc_id', label: 'Môn học', value: lop.mon_hoc_id, errors, req: true,
+        items: mons.map(m => ({ id: m.id, ten: m.ten_mon + ' (' + m.ma_mon + ')' })) }) %>
+    <%- include('../partials/select', { name: 'giang_vien_id', label: 'Giảng viên', value: lop.giang_vien_id, errors, req: true,
+        items: gvs.map(g => ({ id: g.id, ten: (g.hoc_vi ? g.hoc_vi + ' ' : '') + g.ho_ten + ' (' + g.ma_gv + ')' })), hint: 'Chỉ hiện giảng viên có tài khoản đang hoạt động.' }) %>
+    <%- include('../partials/select', { name: 'hoc_ky_id', label: 'Học kỳ', value: lop.hoc_ky_id, errors, req: true, items: hks,
+        hint: hks.length ? '' : 'Chưa có học kỳ nào. Hãy thêm ở trang Học kỳ.' }) %>
+    <div class="form-actions">
+      <a class="btn btn-light" href="<%= isNew ? '/lophocphan' : '/lophocphan/' + lop.id %>">Hủy</a>
+      <button class="btn btn-success" type="submit">Lưu</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

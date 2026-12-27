@@ -1,0 +1,27 @@
+<%- include('../partials/auth-head', { title }) %>
+  <% if (!hopLe) { %>
+  <div class="card auth-card">
+    <div class="brand2"><img class="logo" src="/img/tvu-logo.png" alt="Logo Đại học Trà Vinh" width="36" height="36">KHẢO SÁT MÔN HỌC</div>
+    <h1>Đường dẫn không dùng được</h1>
+    <div class="alert alert-err mt16" role="alert">Đường dẫn đặt lại mật khẩu không đúng, đã hết hạn hoặc đã được dùng. Hãy yêu cầu đường dẫn mới.</div>
+    <a class="btn btn-primary" href="/quen-mat-khau">Yêu cầu lại</a>
+  </div>
+  <% } else { %>
+  <form class="card auth-card" method="post" action="/dat-lai-mat-khau/<%= token %>" novalidate>
+    <div class="brand2"><img class="logo" src="/img/tvu-logo.png" alt="Logo Đại học Trà Vinh" width="36" height="36">KHẢO SÁT MÔN HỌC</div>
+    <h1>Đặt mật khẩu mới</h1>
+    <p class="muted">Tài khoản: <b><%= tenDangNhap %></b></p>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label for="mat_khau_moi">Mật khẩu mới</label>
+    <input class="inp <%= errors.mat_khau_moi ? 'err' : '' %>" id="mat_khau_moi" name="mat_khau_moi" type="password" autocomplete="new-password" required autofocus>
+    <% if (errors.mat_khau_moi) { %><div class="msg"><%= errors.mat_khau_moi %></div><% } else { %><div class="hint">Ít nhất 6 ký tự.</div><% } %>
+    <label for="nhap_lai">Nhập lại mật khẩu mới</label>
+    <input class="inp <%= errors.nhap_lai ? 'err' : '' %>" id="nhap_lai" name="nhap_lai" type="password" autocomplete="new-password" required>
+    <% if (errors.nhap_lai) { %><div class="msg"><%= errors.nhap_lai %></div><% } %>
+    <button class="btn btn-primary" type="submit">Lưu mật khẩu mới</button>
+  </form>
+  <% } %>
+  <p class="auth-foot">Đồ án cơ sở ngành, Khoa Công nghệ Thông tin, Đại học Trà Vinh. Sinh viên thực hiện: Dương Hữu Minh (DA24TTA).</p>
+</div>
+</body>
+</html>

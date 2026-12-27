@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<div class="grid2">
+  <div class="card pad">
+    <b class="h3">Gửi liên hệ mới</b>
+    <div class="hint">Phản hồi của quản trị viên sẽ hiện ở cột bên cạnh và trong mục Thông báo.</div>
+    <form method="post" action="/lien-he" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="loai">Loại liên hệ <span class="req">*</span></label>
+      <select class="inp <%= errors.loai ? 'err' : '' %>" id="loai" name="loai">
+        <% Object.entries(LOAI).forEach(([k, t]) => { %><option value="<%= k %>" <%= form.loai === k ? 'selected' : '' %>><%= t %></option><% }) %>
+      </select>
+      <% if (errors.loai) { %><div class="msg"><%= errors.loai %></div><% } %>
+      <label for="noi_dung">Nội dung <span class="req">*</span></label>
+      <textarea class="inp <%= errors.noi_dung ? 'err' : '' %>" id="noi_dung" name="noi_dung" rows="5" maxlength="1000" placeholder="Mô tả ngắn gọn vấn đề, kèm tên môn và mã nhóm lớp nếu có"><%= form.noi_dung %></textarea>
+      <% if (errors.noi_dung) { %><div class="msg"><%= errors.noi_dung %></div><% } else { %><div class="hint">Từ 10 đến 1000 ký tự. Đừng gửi nội dung khảo sát môn học ở đây vì liên hệ có ghi tên người gửi.</div><% } %>
+      <button class="btn btn-primary btn-block mt16" type="submit"><svg class="ico"><use href="#i-mail"/></svg>Gửi liên hệ</button>
+    </form>
+  </div>
+  <div class="card pad">
+    <b class="h3">Liên hệ đã gửi</b>
+    <% if (!rows.length) { %><p class="muted mt8">Bạn chưa gửi liên hệ nào.</p><% } %>
+    <% rows.forEach(r => { %>
+    <div class="ticket">
+      <div><b><%= LOAI[r.loai] %></b>
+        <div class="pre"><%= r.noi_dung %></div>
+        <div class="muted small">Gửi <%= ngayGio(r.created_at) %></div>
+        <% if (r.phan_hoi) { %><div class="reply"><b>Phản hồi (<%= ngayGio(r.xu_ly_luc) %>):</b> <span class="pre"><%= r.phan_hoi %></span></div><% } %>
+      </div>
+      <span class="pill <%= r.trang_thai === 'da_xu_ly' ? 'done' : 'todo' %>"><%= r.trang_thai === 'da_xu_ly' ? 'Đã xử lý' : 'Đang xử lý' %></span>
+    </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

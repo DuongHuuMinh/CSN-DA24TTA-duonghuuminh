@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<% const f2 = (x) => x == null ? '—' : x.toFixed(2).replace('.', ','); %>
+<div class="form-head">
+  <span class="ci-big"><%= lop.ma_lop_hp.slice(-3) %></span>
+  <div class="grow">
+    <b class="fh-title"><%= lop.ten_mon %></b>
+    <div class="muted small"><%= lop.hoc_vi ? lop.hoc_vi + ' ' : 'GV. ' %><%= lop.giang_vien %> · Nhóm <%= lop.ma_lop_hp %> · <%= tenHocKy(lop) %></div>
+    <div class="muted small"><%= lop.dot_ten %> · <%= ngayGio(lop.ngay_bat_dau) %> đến <%= ngayGio(lop.han_chot) %></div>
+    <div class="small mt8"><b><%= lop.so_phieu %></b>/<%= lop.si_so %> sinh viên đã nộp phiếu</div>
+  </div>
+</div>
+<div class="anon"><svg class="ico"><use href="#i-shield"/></svg>Chỉ hiện số liệu gộp của cả lớp. Ý kiến mở hiện theo thứ tự ngẫu nhiên, không gắn với điểm số hay người viết.</div>
+
+<% if (lyDo) { %>
+  <div class="card pad"><h3>Chưa xem được kết quả</h3><p class="muted mt8"><%= lyDo %></p></div>
+<% } else { %>
+  <div class="xuat-pdf no-print"><button class="btn btn-primary btn-sm" type="button" id="btnXuatPdf">Xuất PDF</button><span class="muted small">Chọn “Lưu dưới dạng PDF” trong hộp thoại in của trình duyệt.</span></div>
+  <div class="bieu-do bd-ket-qua" data-loai="ket-qua" data-api="/api/ket-qua/<%= lop.dot_id %>/<%= lop.lop_id %>"></div>
+  <p class="muted small mt8">Biểu đồ vẽ bằng Chart.js từ cùng số liệu với các bảng bên dưới. Bảng là bản đọc được bằng trình đọc màn hình.</p>
+  <% phans.forEach(p => { %>
+  <section class="part" id="part-<%= p.ma_phan %>">
+    <div class="part-h"><b><%= p.tieu_de %></b><% if (p.loai !== 'mo') { %><div class="muted small">Thang 1–5: <%= (p.loai === 'sao' ? MUC_SAO : MUC_KHOI_LUONG).slice(1).map((t, i) => `${i + 1} = ${t}`).join(' · ') %></div><% } %></div>
+    <% if (p.loai === 'mo') { %>
+      <% p.cau.forEach(c => { const ds = ketQua.yKien[c.id] || []; %>
+        <div class="q"><p><span class="num"><%= c.ma_cau %></span><%= c.noi_dung %></p>
+          <% if (!ds.length) { %><p class="muted small">Không có ý kiến nào.</p><% } else { %>
+          <ul class="ykien"><% ds.forEach(t => { %><li class="pre"><%= t %></li><% }) %></ul><p class="muted small"><%= ds.length %> ý kiến</p><% } %>
+        </div>
+      <% }) %>
+    <% } else { %>
+    <div class="table-wrap"><table class="kq">
+      <thead><tr><th>Câu</th><th>Nội dung</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">Số trả lời</th><th class="c">Trung bình</th></tr></thead>
+      <tbody><% p.cau.forEach(c => { const s = ketQua.stats[c.id] || { n: 0, tb: null, dem: [0, 0, 0, 0, 0, 0] }; %>
+        <tr><td class="code"><%= c.ma_cau %></td><td><%= c.noi_dung %></td>
+          <% for (let k = 1; k <= 5; k++) { %><td class="c"><%= s.dem[k] %></td><% } %>
+          <td class="c"><%= s.n %></td><td class="c"><b><%= f2(s.tb) %></b></td></tr>
+      <% }) %></tbody>
+    </table></div>
+    <% } %>
+  </section>
+  <% }) %>
+<% } %>
+<%- include('../partials/footer') %>

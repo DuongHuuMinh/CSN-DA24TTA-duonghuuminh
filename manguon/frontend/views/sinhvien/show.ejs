@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<% const fmt = d => d ? ngayGio(d) : 'Chưa đăng nhập lần nào'; %>
+<div class="grid2">
+  <div>
+    <div class="card">
+      <div class="card-h"><b><%= sv.ho_ten %></b><%- include('../partials/status', { trang_thai: sv.trang_thai }) %></div>
+      <dl class="detail">
+        <dt>MSSV</dt><dd class="code"><%= sv.mssv %></dd>
+        <dt>Lớp sinh hoạt</dt><dd><%= sv.lop_sinh_hoat %></dd>
+        <dt>Email</dt><dd><%= sv.email %></dd>
+        <dt>Số điện thoại</dt><dd><%= sv.so_dien_thoai || '—' %></dd>
+        <dt>Đăng nhập gần nhất</dt><dd><%= fmt(sv.lan_dang_nhap_cuoi) %></dd>
+      </dl>
+      <div class="form-actions pad">
+        <a class="btn btn-light" href="/sinhvien">Quay lại</a>
+        <a class="btn btn-primary" href="/sinhvien/<%= sv.id %>/sua">Sửa</a>
+      </div>
+    </div>
+    <%- include('../partials/account-actions', { base: '/sinhvien/' + sv.id, p: sv, ten: sv.ho_ten,
+        xoaText: 'Xóa sinh viên, tài khoản và đăng ký học phần. Không xóa được nếu sinh viên đã tham gia khảo sát.' }) %>
+  </div>
+  <div class="card">
+    <div class="card-h"><b>Lớp học phần đã đăng ký</b><span class="muted"><%= lops.length %> lớp</span></div>
+    <% if (!lops.length) { %><p class="empty">Chưa đăng ký lớp nào. Thêm sinh viên vào lớp ở trang Lớp học phần.</p><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Mã lớp</th><th>Môn</th><th>Giảng viên</th><th>Học kỳ</th></tr></thead>
+      <tbody><% lops.forEach(l => { %>
+        <tr><td><a class="link" href="/lophocphan/<%= l.id %>"><%= l.ma_lop_hp %></a></td><td><%= l.ten_mon %></td>
+            <td><%= l.giang_vien %></td><td>HK<%= l.ky %> <%= l.nam_bat_dau %>–<%= l.nam_bat_dau + 1 %></td></tr>
+      <% }) %></tbody>
+    </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

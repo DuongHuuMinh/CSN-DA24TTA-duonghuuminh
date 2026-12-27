@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<nav class="tabs mb16" aria-label="Trạng thái">
+  <a class="tab <%= tt === 'dang_xu_ly' ? 'active' : '' %>" href="/lienhe">Đang xử lý<span class="n"><%= dem.dang %></span></a>
+  <a class="tab <%= tt === 'da_xu_ly' ? 'active' : '' %>" href="/lienhe?tt=da_xu_ly">Đã xử lý<span class="n"><%= dem.xong %></span></a>
+</nav>
+<div class="card">
+  <% if (!rows.length) { %><p class="empty"><%= tt === 'dang_xu_ly' ? 'Không có liên hệ nào đang chờ xử lý.' : 'Chưa có liên hệ nào được xử lý.' %></p><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Người gửi</th><th>Loại</th><th>Nội dung</th><th><%= tt === 'dang_xu_ly' ? 'Gửi lúc' : 'Xử lý lúc' %></th><th></th></tr></thead>
+    <tbody><% rows.forEach(r => { %>
+      <tr><td><b><%= r.ho_ten %></b><div class="muted small"><%= r.ten_dang_nhap %> · <%= r.vai_tro === 'sinh_vien' ? 'Sinh viên' : 'Giảng viên' %></div></td>
+        <td><%= LOAI[r.loai] %></td>
+        <td class="clip"><%= r.noi_dung.length > 80 ? r.noi_dung.slice(0, 80) + '…' : r.noi_dung %></td>
+        <td><%= ngayGio(tt === 'dang_xu_ly' ? r.created_at : r.xu_ly_luc) %></td>
+        <td class="r"><a class="btn btn-sm <%= tt === 'dang_xu_ly' ? 'btn-primary' : 'btn-light' %>" href="/lienhe/<%= r.id %>"><%= tt === 'dang_xu_ly' ? 'Trả lời' : 'Xem' %></a></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

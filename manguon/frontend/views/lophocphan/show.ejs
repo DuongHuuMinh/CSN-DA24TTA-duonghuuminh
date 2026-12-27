@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<div class="grid2">
+  <div>
+    <div class="card">
+      <div class="card-h"><b>Lớp <%= lop.ma_lop_hp %></b><span class="tag"><%= tenHocKy(lop) %></span></div>
+      <dl class="detail">
+        <dt>Môn học</dt><dd><a class="link" href="/monhoc/<%= lop.mon_hoc_id %>"><%= lop.ten_mon %></a> (<%= lop.ma_mon %>)</dd>
+        <dt>Giảng viên</dt><dd><a class="link" href="/giangvien/<%= lop.giang_vien_id %>"><%= lop.giang_vien %></a></dd>
+        <dt>Sĩ số</dt><dd><%= svs.length %> sinh viên</dd>
+        <dt>Thuộc đợt khảo sát</dt><dd><%= lop.so_dot %> đợt</dd>
+      </dl>
+      <div class="form-actions pad">
+        <a class="btn btn-light" href="/lophocphan">Quay lại</a>
+        <a class="btn btn-primary" href="/lophocphan/<%= lop.id %>/sua">Sửa</a>
+        <button class="btn btn-danger" type="button" data-confirm="/lophocphan/<%= lop.id %>/xoa" data-title="Xóa lớp <%= lop.ma_lop_hp %>?"
+          data-text="Xóa lớp và danh sách sinh viên của lớp. Không xóa được nếu lớp đang thuộc đợt khảo sát." data-ok="Xóa">Xóa lớp</button>
+      </div>
+    </div>
+    <div class="card pad mt16">
+      <h3>Thêm sinh viên vào lớp</h3>
+      <form method="post" action="/lophocphan/<%= lop.id %>/sinhvien" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="mssv">Danh sách MSSV</label>
+        <textarea class="inp" id="mssv" name="mssv" rows="4" placeholder="110124122, 110124101&#10;110124102"></textarea>
+        <div class="hint">Cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng. Tối đa 500 MSSV mỗi lần.</div>
+        <div class="form-actions"><button class="btn btn-success" type="submit">Thêm vào lớp</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><b>Sinh viên của lớp</b><span class="muted"><%= svs.length %></span></div>
+    <% if (!svs.length) { %><p class="empty">Lớp chưa có sinh viên.</p><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>MSSV</th><th>Họ tên</th><th>Lớp</th><th class="r"></th></tr></thead>
+      <tbody><% svs.forEach(s => { %>
+        <tr><td class="code"><%= s.mssv %></td><td><a class="link" href="/sinhvien/<%= s.id %>"><%= s.ho_ten %></a></td><td><%= s.lop_sinh_hoat %></td>
+          <td class="r"><% if (!s.da_khao_sat) { %><button class="btn btn-sm btn-light" type="button" data-confirm="/lophocphan/<%= lop.id %>/sinhvien/<%= s.id %>/xoa"
+            data-title="Bỏ sinh viên khỏi lớp?" data-text="Bỏ <%= s.ho_ten %> (<%= s.mssv %>) khỏi lớp <%= lop.ma_lop_hp %>." data-ok="Bỏ khỏi lớp">Bỏ</button><% } else { %><span class="hint">Đã khảo sát</span><% } %></td></tr>
+      <% }) %></tbody>
+    </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

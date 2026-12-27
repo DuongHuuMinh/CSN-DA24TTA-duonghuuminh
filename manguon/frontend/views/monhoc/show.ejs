@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<% const fmt = ngayGio; %>
+<div class="card form-card">
+  <div class="card-h"><b><%= mon.ten_mon %></b><span class="tag"><%= mon.loai_mon %></span></div>
+  <dl class="detail">
+    <dt>Mã môn</dt><dd class="code"><%= mon.ma_mon %></dd>
+    <dt>Số tín chỉ</dt><dd><%= mon.so_tin_chi %></dd>
+    <dt>Mô tả</dt><dd><%= mon.mo_ta || 'Chưa có mô tả' %></dd>
+    <dt>Ngày tạo</dt><dd><%= fmt(mon.created_at) %></dd>
+    <dt>Cập nhật</dt><dd><%= fmt(mon.updated_at) %></dd>
+  </dl>
+  <div class="form-actions pad">
+    <a class="btn btn-light" href="/monhoc">Quay lại</a>
+    <a class="btn btn-primary" href="/monhoc/<%= mon.id %>/sua">Sửa</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

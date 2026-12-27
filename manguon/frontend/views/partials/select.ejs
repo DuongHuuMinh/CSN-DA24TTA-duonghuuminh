@@ -1,0 +1,7 @@
+<%# Ô chọn. Tham số: name, label, items [{id, ten}], value, errors, req, empty, disabled %>
+<label for="<%= name %>"><%= label %><% if (locals.req) { %> <span class="req">*</span><% } %></label>
+<select class="inp <%= errors[name] ? 'err' : '' %>" id="<%= name %>" name="<%= name %>"<% if (locals.disabled) { %> disabled<% } %>>
+  <option value=""><%= locals.empty || '-- Chọn --' %></option>
+  <% items.forEach(it => { %><option value="<%= it.id %>" <%= Number(value) === it.id ? 'selected' : '' %>><%= it.ten %></option><% }) %>
+</select>
+<% if (errors[name]) { %><div class="msg"><%= errors[name] %></div><% } else if (locals.hint) { %><div class="hint"><%= hint %></div><% } %>

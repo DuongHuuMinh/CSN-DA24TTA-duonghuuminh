@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<%
+  // Vòng tròn tiến độ: chu vi 2πr với r = 50 là 314
+  const pct = tong ? done / tong : 0;
+  const offset = (314 * (1 - pct)).toFixed(1);
+%>
+<div class="hero">
+  <div class="hero-text">
+    <% if (hocKy) { %><span class="eyebrow"><%= hocKy %></span><% } %>
+    <h1>Xin chào, <%= ten %>!</h1>
+    <% if (todo.length) { %>
+      <p>Bạn còn <b><%= todo.length %> môn</b> chưa khảo sát<%= hocKy ? ` trong ${hocKy}` : '' %>. Mỗi phiếu mất khoảng 3–4 phút.</p>
+      <a class="btn btn-primary" href="/sv/khao-sat">Bắt đầu khảo sát</a>
+    <% } else if (tong) { %>
+      <p>Bạn đã khảo sát xong các môn đang mở khảo sát. Cảm ơn bạn!</p>
+      <a class="btn btn-light" href="/sv/khao-sat?tab=done"><svg class="ico"><use href="#i-check"/></svg>Xem môn đã khảo sát</a>
+    <% } else { %>
+      <p>Hiện chưa có đợt khảo sát nào cho các lớp của bạn. Khi nhà trường mở đợt mới, bạn sẽ nhận được thông báo.</p>
+    <% } %>
+  </div>
+  <% if (tong) { %>
+  <div class="ring" aria-label="Đã xong <%= done %> trên <%= tong %> môn">
+    <svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0f3" stroke-width="8"/><circle cx="60" cy="60" r="50" fill="none" stroke="#0b4f9c" stroke-width="8" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="<%= offset %>"/></svg>
+    <div class="num"><%= done %>/<%= tong %><small>đã xong</small></div>
+  </div>
+  <% } %>
+</div>
+
+<div class="sv-stats">
+  <div class="sv-stat s-yellow"><b><%= todo.length %></b><span class="muted">Chưa làm</span></div>
+  <div class="sv-stat s-green"><b><%= done %></b><span class="muted">Đã làm</span></div>
+  <div class="sv-stat s-blue"><b><%= nearest === null ? '—' : (nearest > 0 ? `${nearest} ngày` : 'Hôm nay') %></b><span class="muted">Đến hạn chót gần nhất</span></div>
+</div>
+
+<div class="notice">
+  <svg class="ico"><use href="#i-shield"/></svg>
+  <div><b>Ý kiến của bạn được ẩn danh.</b> Giảng viên chỉ xem kết quả tổng hợp của cả lớp sau khi đợt kết thúc, không biết ai đã trả lời gì.</div>
+</div>
+
+<% if (todo.length) { %>
+<div class="section-h"><h2>Cần làm sớm</h2><a class="link" href="/sv/khao-sat">Xem tất cả</a></div>
+<div class="card list">
+  <% todo.slice(0, 4).forEach((x) => { %><%- include("../partials/course-card", { x }) %><% }) %>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<%
+  // Hàm nhỏ: in lớp "err" và câu báo lỗi cho từng ô
+  const err = (f) => errors[f] ? 'err' : '';
+%>
+<div class="card pad form-card">
+  <form method="post" action="<%= action %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row2">
+      <div>
+        <label for="ma_mon">Mã môn <span class="req">*</span></label>
+        <input class="inp <%= err('ma_mon') %>" id="ma_mon" name="ma_mon" value="<%= mon.ma_mon || '' %>" placeholder="VD: TKPT01">
+        <% if (errors.ma_mon) { %><div class="msg"><%= errors.ma_mon %></div><% } %>
+      </div>
+      <div>
+        <label for="so_tin_chi">Số tín chỉ <span class="req">*</span></label>
+        <input class="inp <%= err('so_tin_chi') %>" id="so_tin_chi" name="so_tin_chi" type="number" min="1" max="10" value="<%= mon.so_tin_chi ?? '' %>">
+        <% if (errors.so_tin_chi) { %><div class="msg"><%= errors.so_tin_chi %></div><% } %>
+      </div>
+    </div>
+
+    <label for="ten_mon">Tên môn học <span class="req">*</span></label>
+    <input class="inp <%= err('ten_mon') %>" id="ten_mon" name="ten_mon" value="<%= mon.ten_mon || '' %>">
+    <% if (errors.ten_mon) { %><div class="msg"><%= errors.ten_mon %></div><% } %>
+
+    <label for="loai_mon">Loại môn <span class="req">*</span></label>
+    <select class="inp <%= err('loai_mon') %>" id="loai_mon" name="loai_mon">
+      <option value="">-- Chọn loại môn --</option>
+      <% LOAI_MON.forEach(l => { %>
+        <option <%= l === mon.loai_mon ? 'selected' : '' %>><%= l %></option>
+      <% }) %>
+    </select>
+    <% if (errors.loai_mon) { %><div class="msg"><%= errors.loai_mon %></div><% } %>
+
+    <label for="mo_ta">Mô tả</label>
+    <textarea class="inp" id="mo_ta" name="mo_ta" rows="4"><%= mon.mo_ta || '' %></textarea>
+
+    <div class="form-actions">
+      <a class="btn btn-light" href="/monhoc">Hủy</a>
+      <button class="btn btn-success" type="submit">Lưu</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

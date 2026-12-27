@@ -1,0 +1,28 @@
+<%# Một dòng môn học trong danh sách khảo sát của sinh viên. Tham số: x (1 dòng từ svItems) %>
+<div class="course">
+  <span class="ci"><%= vietTatMon(x.ten_mon) %></span>
+  <div class="info">
+    <h3><%= x.ten_mon %></h3>
+    <div class="meta"><%= x.hoc_vi ? x.hoc_vi + ' ' : '' %><%= x.giang_vien %> · <span class="nowrap">Nhóm <%= x.ma_lop_hp %></span></div>
+    <% if (x.st === 'todo') { %>
+      <div class="deadline"><%= x.con_ngay > 0 ? `Còn ${x.con_ngay} ngày` : 'Hết hạn hôm nay' %> · <span class="nowrap">hạn chót <%= ngayGio(x.han_chot) %></span></div>
+    <% } else if (x.st === 'done') { %>
+      <div class="meta">Đã gửi ngày <%= ngayGio(x.ngay_gui).slice(0, 10) %></div>
+    <% } else if (x.st === 'upcoming') { %>
+      <div class="meta">Bắt đầu <%= ngayGio(x.ngay_bat_dau) %></div>
+    <% } else { %>
+      <div class="meta">Hạn chót <%= ngayGio(x.han_chot) %> · <%= x.dot_ten %></div>
+    <% } %>
+  </div>
+  <div class="act">
+    <% if (x.st === 'todo') { %>
+      <a class="btn btn-primary" href="/sv/khao-sat/<%= x.dot_id %>/<%= x.lop_id %>">Làm khảo sát</a>
+    <% } else if (x.st === 'done') { %>
+      <span class="pill done"><svg class="ico ico-xs"><use href="#i-check"/></svg>Đã khảo sát</span>
+    <% } else if (x.st === 'upcoming') { %>
+      <span class="pill new">Sắp mở</span>
+    <% } else { %>
+      <span class="pill late">Hết hạn</span>
+    <% } %>
+  </div>
+</div>

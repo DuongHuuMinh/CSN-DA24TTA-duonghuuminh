@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<div class="card">
+  <% if (!rows.length) { %><p class="empty">Bạn chưa có thông báo nào.</p><% } %>
+  <% rows.forEach(t => { %>
+  <div class="tb-row">
+    <% if (!t.da_xem) { %><span class="pill new">Mới</span><% } else { %><span class="pill done">Đã xem</span><% } %>
+    <div><b><%= t.tieu_de %></b>
+      <div class="muted small"><% if (t.noi_dung) { %><%= t.noi_dung %> · <% } %><%= ngayGio(t.created_at) %></div></div>
+  </div>
+  <% }) %>
+</div>
+<p class="hint mt8">Thông báo chỉ hiện trong hệ thống. Gửi thông báo qua email sẽ có ở bản cập nhật sau.</p>
+<%- include('../partials/footer') %>

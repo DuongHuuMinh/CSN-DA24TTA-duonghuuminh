@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<% if (message) { %>
+  <div class="alert"><%= message %></div>
+<% } %>
+
+<div class="toolbar">
+  <form class="filters" method="get" action="/monhoc">
+    <input class="inp search" type="search" name="q" value="<%= q %>" placeholder="Tìm theo mã hoặc tên môn...">
+    <select class="inp" name="loai" data-autosubmit>
+      <option value="">Tất cả loại môn</option>
+      <% LOAI_MON.forEach(l => { %>
+        <option <%= l === loai ? 'selected' : '' %>><%= l %></option>
+      <% }) %>
+    </select>
+    <button class="btn btn-light" type="submit">Tìm</button>
+  </form>
+  <a class="btn btn-success" href="/monhoc/them">+ Thêm môn học</a>
+</div>
+
+<div class="card">
+  <div class="card-h"><b>Danh sách môn học</b><span class="muted"><%= total %> môn</span></div>
+  <% if (rows.length === 0) { %>
+    <p class="empty">Không có môn học nào<%= q || loai ? ' khớp bộ lọc' : '' %>.</p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Mã môn</th><th>Tên môn học</th><th class="c">Tín chỉ</th><th>Loại môn</th><th class="r">Thao tác</th></tr>
+      </thead>
+      <tbody>
+      <% rows.forEach(m => { %>
+        <tr>
+          <td class="code"><%= m.ma_mon %></td>
+          <td><a class="link" href="/monhoc/<%= m.id %>"><%= m.ten_mon %></a></td>
+          <td class="c"><%= m.so_tin_chi %></td>
+          <td><span class="tag"><%= m.loai_mon %></span></td>
+          <td class="r actions">
+            <a class="btn btn-sm btn-light" href="/monhoc/<%= m.id %>">Xem</a>
+            <a class="btn btn-sm btn-primary" href="/monhoc/<%= m.id %>/sua">Sửa</a>
+            <button class="btn btn-sm btn-danger" type="button" data-confirm="/monhoc/<%= m.id %>/xoa"
+              data-title="Xóa môn học?" data-text="Bạn chắc chắn muốn xóa môn <%= m.ten_mon %>? Thao tác này không hoàn tác được." data-ok="Xóa">Xóa</button>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+  <% if (pages > 1) { %>
+    <div class="pager">
+      <% for (let p = 1; p <= pages; p++) { %>
+        <a class="<%= p === page ? 'on' : '' %>" href="?q=<%= encodeURIComponent(q) %>&loai=<%= encodeURIComponent(loai) %>&page=<%= p %>"><%= p %></a>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

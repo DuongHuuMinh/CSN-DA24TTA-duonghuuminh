@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<div class="alert">Bộ câu hỏi theo phiếu chính thức của trường: <%= tong %> câu, trong đó <%= batBuoc %> câu bắt buộc. Bộ câu hỏi cố định để số liệu các đợt so sánh được với nhau.</div>
+<% const THANG = { sao: 'Thang 1–5: Hoàn toàn không đồng ý → Hoàn toàn đồng ý', khoi_luong: 'Quá ít · Hơi ít · Phù hợp · Khá nhiều · Quá nhiều', mo: 'Trả lời tự do' }; %>
+<% phans.forEach(p => { let nhom = null; %>
+  <div class="card q-part">
+    <div class="card-h"><b><%= p.ma_phan %>. <%= p.tieu_de %></b><span class="tag"><%= THANG[p.loai] %></span></div>
+    <% if (p.ghi_chu) { %><p class="hint pad"><%= p.ghi_chu %></p><% } %>
+    <% p.cau.forEach((c, i) => { if (c.nhom && c.nhom !== nhom) { nhom = c.nhom; %>
+      <% if (i) { %></ol><% } %><div class="q-group"><%= c.nhom %></div><ol>
+    <% } else if (i === 0) { %><ol><% } %>
+      <li value="<%= c.thu_tu %>"><b><%= c.ma_cau %></b> <%= c.noi_dung %><% if (!c.bat_buoc) { %> <span class="badge b-gray">Không bắt buộc</span><% } %></li>
+    <% }) %>
+    </ol>
+  </div>
+<% }) %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<%# Thống kê hoàn thành khảo sát của sinh viên theo học kỳ. Chỉ dựa trên lượt gửi (luot_khao_sat), không có nội dung trả lời. %>
+<% const tong = rows.length; const pt = tong ? Math.round(xong * 100 / tong) : 0;
+   const NHAN = { done: 'Đã khảo sát', todo: 'Chưa khảo sát', late: 'Hết hạn, chưa khảo sát' }; %>
+<% if (hks.length > 1) { %>
+<form class="tk-chon no-print" method="get" action="/sv/thong-ke">
+  <label>Học kỳ
+    <select name="hk" class="inp" data-autosubmit>
+      <% hks.forEach(h => { %><option value="<%= h.id %>" <%= hk && hk.id === h.id ? 'selected' : '' %>><%= h.ten %></option><% }) %>
+    </select></label>
+  <noscript><button class="btn btn-light" type="submit">Xem</button></noscript>
+</form>
+<% } %>
+<section class="card tk-the">
+  <div class="tk-in-dau">
+    <img src="/img/tvu-logo.png" alt="" width="56" height="56">
+    <div><b>ĐẠI HỌC TRÀ VINH</b><br>Hệ thống khảo sát ý kiến sinh viên về chất lượng giảng dạy</div>
+  </div>
+  <span class="avatar tk-avatar" aria-hidden="true"><%= user.viet_tat %></span>
+  <h2><%= user.ho_ten %></h2>
+  <p class="muted">MSSV: <%= sv.mssv %> · Lớp: <%= sv.lop_sinh_hoat %></p>
+  <% if (!hk) { %>
+    <p class="mt16">Bạn chưa có môn nào thuộc đợt khảo sát đã mở.</p>
+  <% } else { %>
+    <p class="tk-dong">Đã hoàn thành <span class="tk-so <%= xong === tong ? 'du' : '' %>"><%= xong %>/<%= tong %></span> khảo sát môn học</p>
+    <p class="tk-hk">(<%= hk.tenDai %>)</p>
+    <progress class="tk-thanh" max="100" value="<%= pt %>" aria-label="Tỉ lệ hoàn thành"><%= pt %>%</progress>
+    <p class="tk-pt"><%= pt %>%</p>
+  <% } %>
+</section>
+<% if (hk) { %>
+<section class="card tk-bang">
+  <div class="card-h"><b>Chi tiết các môn</b>
+    <button class="btn btn-primary btn-sm no-print" type="button" id="btnXuatPdf">Xuất phiếu xác nhận (PDF)</button></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>STT</th><th>Môn học</th><th>Giảng viên</th><th>Nhóm</th><th>Đợt khảo sát</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+    <% rows.forEach((x, i) => { %>
+      <tr><td><%= i + 1 %></td><td><%= x.ten_mon %></td><td><%= x.giang_vien %></td><td class="nowrap"><%= x.ma_lop_hp %></td><td><%= x.dot_ten %></td>
+        <td><span class="pill <%= x.st %>"><%= NHAN[x.st] %></span><% if (x.st === 'done') { %> <span class="muted small">ngày <%= ngayGio(x.ngay_gui).slice(0, 10) %></span><% } %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <p class="muted small tk-ghichu no-print">Bấm "Xuất phiếu xác nhận", chọn "Lưu dưới dạng PDF" để lưu. Phiếu chỉ ghi môn nào đã gửi, không có nội dung bạn trả lời.</p>
+  <p class="tk-in-chan small">In lúc <%= ngayGio(inLuc) %> từ Hệ thống khảo sát ý kiến sinh viên. Phiếu chỉ xác nhận việc đã gửi khảo sát, không chứa nội dung trả lời.</p>
+</section>
+<% } %>
+<%- include('../partials/footer') %>

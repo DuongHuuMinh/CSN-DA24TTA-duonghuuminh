@@ -1,0 +1,5 @@
+<%# Một ô nhập trong form. Tham số: name, label, value, errors, type, req, hint, attrs %>
+<label for="<%= name %>"><%= label %><% if (locals.req) { %> <span class="req">*</span><% } %></label>
+<input class="inp <%= errors[name] ? 'err' : '' %>" id="<%= name %>" name="<%= name %>" type="<%= locals.type || 'text' %>"
+  value="<%= value == null ? '' : value %>"<% if (locals.auto) { %> autocomplete="<%= auto %>"<% } %><% if (locals.disabled) { %> disabled<% } %>>
+<% if (errors[name]) { %><div class="msg"><%= errors[name] %></div><% } else if (locals.hint) { %><div class="hint"><%= hint %></div><% } %>

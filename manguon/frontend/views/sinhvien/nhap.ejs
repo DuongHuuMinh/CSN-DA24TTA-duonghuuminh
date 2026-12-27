@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<div class="card pad form-card">
+  <% if (problems.length) { %>
+    <div class="alert alert-err">Chưa nhập dòng nào vì file có lỗi. Sửa các dòng sau rồi gửi lại:
+      <ul><% problems.slice(0, 50).forEach(p => { %><li><%= p %></li><% }) %></ul>
+      <% if (problems.length > 50) { %><p>… và <%= problems.length - 50 %> lỗi khác.</p><% } %>
+    </div>
+  <% } %>
+  <p>File CSV mã hóa UTF-8, dòng đầu là tên cột. Cột <b>so_dien_thoai</b> có thể bỏ trống. Ví dụ:</p>
+  <pre class="sample">mssv,ho_ten,email,lop_sinh_hoat,so_dien_thoai
+110124150,Nguyễn Văn A,110124150@st.tvu.edu.vn,DA24TTA,0912345678
+110124151,Trần Thị B,110124151@st.tvu.edu.vn,DA24TTA,</pre>
+  <form method="post" action="/sinhvien/nhap" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label for="csvFile">Chọn file CSV</label>
+    <input class="inp" id="csvFile" type="file" accept=".csv,text/csv">
+    <div class="msg" id="csvMsg"></div>
+    <label for="csv">Nội dung CSV <span class="req">*</span></label>
+    <textarea class="inp <%= errors.csv ? 'err' : '' %>" id="csv" name="csv" rows="10" spellcheck="false"><%= csv %></textarea>
+    <% if (errors.csv) { %><div class="msg"><%= errors.csv %></div><% } else { %><div class="hint">Chọn file ở trên hoặc dán nội dung vào đây.</div><% } %>
+    <%- include('../partials/field', { name: 'mat_khau', label: 'Mật khẩu ban đầu cho cả danh sách', value: '', errors, type: 'password', req: true, auto: 'new-password', hint: 'Mỗi sinh viên phải đổi mật khẩu khi đăng nhập lần đầu.' }) %>
+    <div class="form-actions">
+      <a class="btn btn-light" href="/sinhvien">Hủy</a>
+      <button class="btn btn-success" type="submit">Nhập danh sách</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

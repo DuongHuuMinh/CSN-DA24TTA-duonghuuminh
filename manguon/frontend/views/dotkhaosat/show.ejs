@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+<% const fmt = ngayGio;
+   const tongSi = lops.reduce((a, l) => a + l.si_so, 0), tongNop = lops.reduce((a, l) => a + l.da_nop, 0); %>
+<div class="card">
+  <div class="card-h"><b><%= dot.ten %></b><%- include('../partials/dot-badge', { hien_thi: dot.hien_thi, NHAN }) %></div>
+  <dl class="detail">
+    <dt>Học kỳ</dt><dd><%= tenHocKy(dot) %></dd>
+    <dt>Thời gian</dt><dd><%= fmt(dot.ngay_bat_dau) %> đến <%= fmt(dot.han_chot) %></dd>
+    <dt>Đã nộp</dt><dd><%= tongNop %> / <%= tongSi %> lượt</dd>
+    <% if (dot.loi_nhan) { %><dt>Lời nhắn</dt><dd class="pre-line"><%= dot.loi_nhan %></dd><% } %>
+  </dl>
+  <div class="danger-zone">
+    <a class="btn btn-light" href="/dotkhaosat">Quay lại</a>
+    <a class="btn btn-primary" href="/dotkhaosat/<%= dot.id %>/sua">Sửa</a>
+    <a class="btn btn-light" href="/dotkhaosat/them?tu=<%= dot.id %>">Sao chép thành đợt mới</a>
+    <% if (dot.trang_thai !== 'dang_mo') { %>
+      <button class="btn btn-success" type="button" data-confirm="/dotkhaosat/<%= dot.id %>/mo" data-title="Mở đợt khảo sát?"
+        data-text="Sinh viên của các lớp trong đợt sẽ thấy phiếu và làm được từ ngày bắt đầu đến hạn chót." data-ok="Mở đợt" data-ok-class="btn-success">Mở đợt</button>
+    <% } else { %>
+      <button class="btn btn-warning" type="button" data-confirm="/dotkhaosat/<%= dot.id %>/dong" data-title="Đóng đợt khảo sát?"
+        data-text="Sinh viên sẽ không nộp phiếu được nữa. Có thể mở lại nếu hạn chót chưa qua." data-ok="Đóng đợt" data-ok-class="btn-warning">Đóng đợt</button>
+    <% } %>
+    <% if (!dot.so_luot) { %>
+      <button class="btn btn-danger" type="button" data-confirm="/dotkhaosat/<%= dot.id %>/xoa" data-title="Xóa đợt khảo sát?"
+        data-text="Xóa đợt &quot;<%= dot.ten %>&quot;. Chỉ xóa được khi chưa có sinh viên nộp phiếu." data-ok="Xóa">Xóa</button>
+    <% } %>
+  </div>
+</div>
+<% if (dot.trang_thai !== 'nhap') { %>
+<div class="card mt16">
+  <div class="card-h"><b>Tỉ lệ nộp phiếu theo ngày</b><span class="muted">Vạch đứt: ngày gửi email</span></div>
+  <div class="pad bieu-do" data-loai="tien-do" data-api="/api/dot/<%= dot.id %>/tien-do"<% if (mucTieu) { %> data-muc-tieu="<%= mucTieu %>"<% } %>></div>
+</div>
+<% } %>
+<div class="card mt16">
+  <div class="card-h"><b>Tiến độ theo lớp</b><span class="muted"><%= lops.length %> lớp</span></div>
+  <% if (!lops.length) { %><p class="empty">Đợt chưa có lớp nào.</p><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mã lớp</th><th>Môn</th><th>Giảng viên</th><th>Đã nộp</th><th>Tiến độ</th><th></th></tr></thead>
+    <tbody><% lops.forEach(l => { const pct = l.si_so ? Math.round(l.da_nop * 100 / l.si_so) : 0; %>
+      <tr><td><a class="link" href="/lophocphan/<%= l.id %>"><%= l.ma_lop_hp %></a></td><td><%= l.ten_mon %></td><td><%= l.giang_vien %></td>
+        <td><%= l.da_nop %> / <%= l.si_so %></td>
+        <td><progress class="progress" max="100" value="<%= pct %>"></progress> <span class="muted"><%= pct %>%</span></td>
+        <td><a class="btn btn-sm btn-light" href="/ket-qua/<%= dot.id %>/<%= l.id %>">Kết quả</a></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</div>
+<div class="card mt16">
+  <div class="card-h"><b>Email</b><span class="muted"><%= mailMode === 'json' ? 'Chế độ thử: thư chỉ được dựng, không gửi đi' : (mailMode === 'ethereal' ? 'Chế độ thử: gửi vào hộp thư Ethereal' : 'Gửi qua máy chủ SMTP') %></span></div>
+  <% const LOAI = { mo_dot: 'Thư mở đợt', nhac_thu_cong: 'Nhắc thủ công', nhac_tu_dong: 'Nhắc tự động', ket_qua: 'Báo kết quả cho giảng viên' };
+     const loais = Object.keys(LOAI).filter(k => email[k]); %>
+  <% if (!loais.length) { %><p class="empty">Chưa gửi email nào cho đợt này.</p><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Loại thư</th><th>Gửi được</th><th>Lỗi</th><th>Lần gần nhất</th></tr></thead>
+    <tbody><% loais.forEach(k => { const e = email[k]; %>
+      <tr><td><%= LOAI[k] %></td><td><%= e.da_gui %></td><td><% if (e.loi) { %><span class="text-danger"><%= e.loi %></span><% } else { %>0<% } %></td><td><%= fmt(e.gan_nhat) %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+  <div class="danger-zone">
+    <% if (dot.hien_thi === 'dang_mo') { %>
+      <% if (soChuaXong) { %>
+      <button class="btn btn-primary" type="button" data-confirm="/dotkhaosat/<%= dot.id %>/nhac" data-title="Gửi email nhắc?"
+        data-text="Gửi email nhắc tới <%= soChuaXong %> sinh viên còn môn chưa khảo sát. Mỗi đợt chỉ nhắc thủ công 1 lần trong 12 giờ." data-ok="Gửi nhắc">Nhắc <%= soChuaXong %> sinh viên chưa làm xong</button>
+      <% } else { %><span class="muted">Mọi sinh viên đã làm xong.</span><% } %>
+    <% } %>
+    <% if (email.mo_dot && email.mo_dot.loi) { %>
+      <button class="btn btn-light" type="button" data-confirm="/dotkhaosat/<%= dot.id %>/gui-lai" data-title="Gửi lại thư mở đợt?"
+        data-text="Chỉ gửi cho những người chưa nhận được thư mở đợt." data-ok="Gửi lại">Gửi lại thư bị lỗi</button>
+    <% } %>
+  </div>
+  <p class="hint">Nhắc tự động: hệ thống tự gửi lúc 8 giờ sáng khi còn <%= mocNhac.join(' và ') %> ngày tới hạn chót, chỉ gửi cho sinh viên chưa làm xong.</p>
+</div>
+<%- include('../partials/footer') %>

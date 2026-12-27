@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<% const fmt = d => d ? ngayGio(d) : 'Chưa đăng nhập lần nào'; %>
+<div class="grid2">
+  <div>
+    <div class="card">
+      <div class="card-h"><b><%= gv.hoc_vi ? gv.hoc_vi + ' ' : '' %><%= gv.ho_ten %></b><%- include('../partials/status', { trang_thai: gv.trang_thai }) %></div>
+      <dl class="detail">
+        <dt>Mã giảng viên</dt><dd class="code"><%= gv.ma_gv %></dd>
+        <dt>Tên đăng nhập</dt><dd><%= gv.ten_dang_nhap %></dd>
+        <dt>Email</dt><dd><%= gv.email %></dd>
+        <dt>Số điện thoại</dt><dd><%= gv.so_dien_thoai || '—' %></dd>
+        <dt>Đăng nhập gần nhất</dt><dd><%= fmt(gv.lan_dang_nhap_cuoi) %></dd>
+      </dl>
+      <div class="form-actions pad">
+        <a class="btn btn-light" href="/giangvien">Quay lại</a>
+        <a class="btn btn-primary" href="/giangvien/<%= gv.id %>/sua">Sửa</a>
+      </div>
+    </div>
+    <%- include('../partials/account-actions', { base: '/giangvien/' + gv.id, p: gv, ten: gv.ho_ten,
+        xoaText: 'Xóa giảng viên và tài khoản đăng nhập. Không xóa được nếu giảng viên đang phụ trách lớp học phần.' }) %>
+  </div>
+  <div class="card">
+    <div class="card-h"><b>Lớp học phần phụ trách</b><span class="muted"><%= lops.length %> lớp</span></div>
+    <% if (!lops.length) { %><p class="empty">Chưa phụ trách lớp nào.</p><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Mã lớp</th><th>Môn</th><th>Học kỳ</th><th class="c">Sĩ số</th></tr></thead>
+      <tbody><% lops.forEach(l => { %>
+        <tr><td><a class="link" href="/lophocphan/<%= l.id %>"><%= l.ma_lop_hp %></a></td><td><%= l.ten_mon %></td>
+            <td>HK<%= l.ky %> <%= l.nam_bat_dau %>–<%= l.nam_bat_dau + 1 %></td><td class="c"><%= l.si_so %></td></tr>
+      <% }) %></tbody>
+    </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

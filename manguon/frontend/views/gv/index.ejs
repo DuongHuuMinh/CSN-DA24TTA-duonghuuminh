@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<%
+  // Gộp các dòng theo lớp: mỗi lớp có thể thuộc nhiều đợt khảo sát
+  const lops = [];
+  rows.forEach(r => {
+    let l = lops.find(x => x.lop_id === r.lop_id);
+    if (!l) { l = { ...r, dots: [] }; lops.push(l); }
+    if (r.dot_id) l.dots.push(r);
+  });
+%>
+<div class="notice mb16">
+  <svg class="ico"><use href="#i-shield"/></svg>
+  <div><b>Kết quả được ẩn danh.</b> Bạn chỉ thấy số phiếu đã nộp, không thấy sinh viên nào đã nộp. Kết quả tổng hợp hiện sau khi đợt kết thúc và lớp có từ <%= NGUONG_AN_DANH %> phiếu trở lên.</div>
+</div>
+<% if (!lops.length) { %><div class="card empty">Bạn chưa được phân công lớp học phần nào.</div><% } %>
+<div class="grid">
+<% lops.forEach((l) => { %>
+  <div class="card gv-card">
+    <div class="top"><span class="ci"><%= l.ma_lop_hp.slice(-3) %></span><div><h3><%= l.ten_mon %></h3><div class="muted small">Nhóm <%= l.ma_lop_hp %> · HK<%= l.ky %> <%= l.nam_bat_dau %>–<%= l.nam_bat_dau + 1 %> · <%= l.si_so %> sinh viên</div></div></div>
+    <% if (!l.dots.length) { %><p class="muted small">Lớp chưa thuộc đợt khảo sát nào.</p><% } %>
+    <% l.dots.forEach(d => { const pct = l.si_so ? Math.round(d.so_phieu * 100 / l.si_so) : 0; %>
+    <div class="gv-dot">
+      <div class="gv-dot-h"><b><%= d.dot_ten %></b>
+        <% if (d.ket_thuc) { %><span class="pill late">Đã kết thúc</span><% } else if (new Date(d.ngay_bat_dau) > new Date()) { %><span class="pill new">Sắp mở</span><% } else { %><span class="pill todo">Đang mở</span><% } %></div>
+      <div class="muted small"><%= ngayGio(d.ngay_bat_dau) %> đến <%= ngayGio(d.han_chot) %></div>
+      <div class="small"><progress class="progress" max="100" value="<%= pct %>"></progress> <%= d.so_phieu %>/<%= l.si_so %> phiếu (<%= pct %>%)</div>
+      <a class="btn btn-sm <%= d.ket_thuc && d.so_phieu >= NGUONG_AN_DANH ? 'btn-primary' : 'btn-light' %> mt8" href="/ket-qua/<%= d.dot_id %>/<%= l.lop_id %>">Xem kết quả</a>
+    </div>
+    <% }) %>
+  </div>
+<% }) %>
+</div>
+<%- include('../partials/footer') %>

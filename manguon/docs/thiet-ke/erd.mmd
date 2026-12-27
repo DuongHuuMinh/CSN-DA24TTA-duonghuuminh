@@ -1,0 +1,72 @@
+erDiagram
+  tai_khoan ||--o| giang_vien : "là"
+  tai_khoan ||--o| sinh_vien : "là"
+  mon_hoc ||--o{ lop_hoc_phan : "mở"
+  giang_vien ||--o{ lop_hoc_phan : "dạy"
+  hoc_ky ||--o{ lop_hoc_phan : "thuộc"
+  sinh_vien ||--o{ dang_ky_hoc_phan : "đăng ký"
+  lop_hoc_phan ||--o{ dang_ky_hoc_phan : "có"
+  hoc_ky ||--o{ dot_khao_sat : "có"
+  dot_khao_sat ||--o{ dot_lop : "gồm"
+  lop_hoc_phan ||--o{ dot_lop : "tham gia"
+  dang_ky_hoc_phan ||--o{ luot_khao_sat : "AI đã làm"
+  dot_lop ||--o{ luot_khao_sat : ""
+  dot_lop ||--o{ phieu_tra_loi : "ĐÃ TRẢ LỜI GÌ (ẩn danh)"
+  phieu_tra_loi ||--|{ chi_tiet_tra_loi : "gồm"
+  cau_hoi ||--o{ chi_tiet_tra_loi : ""
+  phan_cau_hoi ||--|{ cau_hoi : "gồm"
+  tai_khoan ||--o{ thong_bao : "nhận"
+  tai_khoan ||--o{ lien_he : "gửi"
+  tai_khoan ||--o{ dat_lai_mat_khau : ""
+  tai_khoan ||--o{ nhat_ky_email : ""
+  tai_khoan { int id PK
+    varchar ten_dang_nhap UK
+    char mat_khau_hash "bcrypt"
+    enum vai_tro
+    varchar ho_ten
+    varchar email UK }
+  giang_vien { int id PK
+    varchar ma_gv UK
+    int tai_khoan_id FK,UK }
+  sinh_vien { int id PK
+    varchar mssv UK
+    varchar lop_sinh_hoat
+    int tai_khoan_id FK,UK }
+  mon_hoc { int id PK
+    varchar ma_mon UK
+    varchar ten_mon }
+  hoc_ky { int id PK
+    tinyint ky
+    smallint nam_bat_dau }
+  lop_hoc_phan { int id PK
+    varchar ma_lop_hp UK
+    int mon_hoc_id FK
+    int giang_vien_id FK
+    int hoc_ky_id FK }
+  dang_ky_hoc_phan { int sinh_vien_id PK,FK
+    int lop_hoc_phan_id PK,FK }
+  dot_khao_sat { int id PK
+    int hoc_ky_id FK
+    datetime ngay_bat_dau
+    datetime han_chot
+    enum trang_thai }
+  dot_lop { int dot_khao_sat_id PK,FK
+    int lop_hoc_phan_id PK,FK }
+  luot_khao_sat { int sinh_vien_id PK,FK
+    int dot_khao_sat_id PK,FK
+    int lop_hoc_phan_id PK,FK
+    date ngay_gui }
+  phieu_tra_loi { char id PK "UUID v4, không giờ, không SV"
+    int dot_khao_sat_id FK
+    int lop_hoc_phan_id FK }
+  chi_tiet_tra_loi { char phieu_id PK,FK
+    int cau_hoi_id PK,FK
+    tinyint diem "1-5"
+    text noi_dung }
+  phan_cau_hoi { int id PK
+    char ma_phan UK
+    enum loai }
+  cau_hoi { int id PK
+    varchar ma_cau UK
+    int phan_id FK
+    tinyint bat_buoc }

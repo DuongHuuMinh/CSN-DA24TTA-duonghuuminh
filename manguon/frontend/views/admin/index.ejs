@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<% const fmt = ngayGio; %>
+<div class="stats">
+  <div class="card stat"><b><%= dem.mon_hoc %></b><span>Môn học</span></div>
+  <div class="card stat"><b><%= dem.giang_vien %></b><span>Giảng viên</span></div>
+  <div class="card stat"><b><%= dem.sinh_vien %></b><span>Sinh viên</span></div>
+  <div class="card stat"><b><%= dem.lop_hoc_phan %></b><span>Lớp học phần</span></div>
+</div>
+<div class="card">
+  <div class="card-h"><b>Đợt khảo sát đang diễn ra</b><a class="btn btn-sm btn-success" href="/dotkhaosat/them">+ Tạo đợt</a></div>
+  <% if (!dots.length) { %>
+    <p class="empty">Hiện không có đợt khảo sát nào đang mở.</p>
+  <% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Đợt</th><th>Hạn chót</th><th>Đã nộp</th><th>Tiến độ</th></tr></thead>
+    <tbody>
+    <% dots.forEach(d => { const pct = d.can_nop ? Math.round(d.da_nop * 100 / d.can_nop) : 0; %>
+      <tr>
+        <td><a class="link" href="/dotkhaosat/<%= d.id %>"><%= d.ten %></a></td>
+        <td><%= fmt(d.han_chot) %></td>
+        <td><%= d.da_nop %> / <%= d.can_nop %></td>
+        <td><progress class="progress" max="100" value="<%= pct %>"></progress> <span class="muted"><%= pct %>%</span></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<div class="card mt16">
+  <div class="card-h"><b>Email</b><span class="muted"><%= { smtp: 'Gửi qua máy chủ SMTP', ethereal: 'Chế độ thử: hộp thư Ethereal', json: 'Chế độ thử: chỉ dựng thư, không gửi' }[mailMode] || mailMode %></span></div>
+  <div class="danger-zone">
+    <form method="post" action="/admin/kiem-tra-email">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-light" type="submit">Kiểm tra kết nối email</button>
+    </form>
+    <span class="muted"><%= loiEmail7Ngay %> thư lỗi trong 7 ngày qua</span>
+  </div>
+</div>
+<%- include('../partials/footer') %>

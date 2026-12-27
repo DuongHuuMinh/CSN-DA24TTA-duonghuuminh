@@ -1,0 +1,23 @@
+<%# Đặt lại mật khẩu, khóa/mở khóa, xóa. Tham số: base (vd /giangvien/3), p (bản ghi), ten, xoaText %>
+<div class="card pad mt16">
+  <h3>Đặt lại mật khẩu</h3>
+  <form method="post" action="<%= base %>/mat-khau" class="filters mt8" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input class="inp search" name="mat_khau" type="password" autocomplete="new-password" placeholder="Mật khẩu tạm mới (≥ 6 ký tự)" aria-label="Mật khẩu tạm mới">
+    <button class="btn btn-primary" type="submit">Đặt lại</button>
+  </form>
+  <p class="hint">Người dùng sẽ bị đăng xuất và phải đổi mật khẩu ở lần đăng nhập kế tiếp.</p>
+</div>
+<div class="card mt16">
+  <div class="danger-zone">
+    <% if (p.trang_thai === 'hoat_dong') { %>
+      <button class="btn btn-warning" type="button" data-confirm="<%= base %>/khoa" data-title="Khóa tài khoản?"
+        data-text="<%= ten %> sẽ bị đăng xuất và không đăng nhập được cho đến khi mở khóa." data-ok="Khóa" data-ok-class="btn-warning">Khóa tài khoản</button>
+    <% } else { %>
+      <button class="btn btn-success" type="button" data-confirm="<%= base %>/khoa" data-title="Mở khóa tài khoản?"
+        data-text="<%= ten %> sẽ đăng nhập lại được." data-ok="Mở khóa" data-ok-class="btn-success">Mở khóa tài khoản</button>
+    <% } %>
+    <button class="btn btn-danger" type="button" data-confirm="<%= base %>/xoa" data-title="Xóa <%= ten %>?"
+      data-text="<%= xoaText %>" data-ok="Xóa">Xóa</button>
+  </div>
+</div>

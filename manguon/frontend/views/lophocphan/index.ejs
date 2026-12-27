@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<div class="toolbar">
+  <p class="muted">Tổng cộng <b><%= total %></b> lớp học phần<%= (q || hk || mon || gv) ? ' khớp bộ lọc' : '' %>.</p>
+  <a class="btn btn-success" href="/lophocphan/them">+ Thêm lớp học phần</a>
+</div>
+<form class="bo-loc card" method="get" action="/lophocphan" role="search">
+  <div class="bo-loc-dau"><svg class="ico"><use href="#i-search"/></svg><b>Tìm kiếm</b></div>
+  <div class="bo-loc-luoi ba">
+    <label>Học kỳ<select class="inp" name="hk" data-autosubmit><option value="">Tất cả học kỳ</option>
+      <% hks.forEach(h => { %><option value="<%= h.id %>" <%= h.id === hk ? 'selected' : '' %>><%= h.ten %></option><% }) %></select></label>
+    <label>Môn học<select class="inp" name="mon" data-autosubmit><option value="">Tất cả môn học</option>
+      <% mons.forEach(m => { %><option value="<%= m.id %>" <%= m.id === mon ? 'selected' : '' %>><%= m.ten_mon %></option><% }) %></select></label>
+    <label>Giảng viên<select class="inp" name="gv" data-autosubmit><option value="">Tất cả giảng viên</option>
+      <% gvs.forEach(g => { %><option value="<%= g.id %>" <%= g.id === gv ? 'selected' : '' %>><%= g.ho_ten %></option><% }) %></select></label>
+  </div>
+  <div class="bo-loc-cuoi">
+    <label class="search-box"><svg class="ico muted"><use href="#i-search"/></svg><input name="q" value="<%= q %>" placeholder="Từ khóa: mã lớp, môn, giảng viên..." aria-label="Từ khóa" maxlength="100"></label>
+    <button class="btn btn-primary" type="submit">Lọc</button>
+    <% if (q || hk || mon || gv) { %><a class="btn btn-light" href="/lophocphan">Xóa lọc</a><% } %>
+  </div>
+</form>
+<div class="card">
+  <div class="card-h"><b>Danh sách lớp học phần</b><span class="muted"><%= total %> lớp</span></div>
+  <% if (!rows.length) { %>
+    <p class="empty">Không có lớp học phần nào<%= q || hk ? ' khớp bộ lọc' : '' %>.</p>
+  <% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mã lớp</th><th>Môn học</th><th>Giảng viên</th><th>Học kỳ</th><th class="c">Sĩ số</th><th class="r">Thao tác</th></tr></thead>
+    <tbody>
+    <% rows.forEach(l => { %>
+      <tr>
+        <td class="code"><%= l.ma_lop_hp %></td>
+        <td><a class="link" href="/lophocphan/<%= l.id %>"><%= l.ten_mon %></a></td>
+        <td><%= l.giang_vien %></td>
+        <td><%= tenHocKy(l) %></td>
+        <td class="c"><%= l.si_so %></td>
+        <td class="r actions">
+          <a class="btn btn-sm btn-light" href="/lophocphan/<%= l.id %>">Xem</a>
+          <a class="btn btn-sm btn-primary" href="/lophocphan/<%= l.id %>/sua">Sửa</a>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+  <%- include('../partials/pager', { pages, page, qs: 'q=' + encodeURIComponent(q) + '&hk=' + (hk || '') + '&mon=' + (mon || '') + '&gv=' + (gv || '') }) %>
+</div>
+<%- include('../partials/footer') %>

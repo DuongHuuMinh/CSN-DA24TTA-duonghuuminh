@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<div class="card pad form-card">
+  <form method="post" action="<%= action %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (errors._) { %><div class="alert alert-err"><%= errors._ %></div><% } %>
+    <div class="row2">
+      <div><%- include('../partials/field', { name: 'ma_gv', label: 'Mã giảng viên', value: gv.ma_gv, errors, req: true, hint: 'Ví dụ: GV007' }) %></div>
+      <div>
+        <label for="hoc_vi">Học vị</label>
+        <select class="inp <%= errors.hoc_vi ? 'err' : '' %>" id="hoc_vi" name="hoc_vi">
+          <option value="">-- Không ghi --</option>
+          <% HOC_VI.forEach(h => { %><option <%= h === gv.hoc_vi ? 'selected' : '' %>><%= h %></option><% }) %>
+        </select>
+        <% if (errors.hoc_vi) { %><div class="msg"><%= errors.hoc_vi %></div><% } %>
+      </div>
+    </div>
+    <%- include('../partials/field', { name: 'ho_ten', label: 'Họ tên', value: gv.ho_ten, errors, req: true }) %>
+    <div class="row2">
+      <div><%- include('../partials/field', { name: 'email', label: 'Email', value: gv.email, errors, type: 'email', req: true }) %></div>
+      <div><%- include('../partials/field', { name: 'so_dien_thoai', label: 'Số điện thoại', value: gv.so_dien_thoai, errors, type: 'tel' }) %></div>
+    </div>
+    <% if (isNew) { %>
+      <h3 class="mt16">Tài khoản đăng nhập</h3>
+      <div class="row2">
+        <div><%- include('../partials/field', { name: 'ten_dang_nhap', label: 'Tên đăng nhập', value: gv.ten_dang_nhap, errors, hint: 'Để trống thì dùng mã giảng viên viết thường.' }) %></div>
+        <div><%- include('../partials/field', { name: 'mat_khau', label: 'Mật khẩu ban đầu', value: '', errors, type: 'password', req: true, auto: 'new-password', hint: 'Giảng viên phải đổi khi đăng nhập lần đầu.' }) %></div>
+      </div>
+    <% } else { %>
+      <p class="hint mt16">Tên đăng nhập: <b><%= gv.ten_dang_nhap %></b> (không đổi được). Đặt lại mật khẩu ở trang chi tiết.</p>
+    <% } %>
+    <div class="form-actions">
+      <a class="btn btn-light" href="<%= isNew ? '/giangvien' : '/giangvien/' + gv.id %>">Hủy</a>
+      <button class="btn btn-success" type="submit">Lưu</button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

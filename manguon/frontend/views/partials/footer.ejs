@@ -1,0 +1,32 @@
+    </main>
+    <%- include('site-footer') %>
+  </div>
+</div>
+<% if (user && user.vai_tro === 'sinh_vien') { const bon = (p) => currentPath === p || currentPath.startsWith(p + '/') ? 'active' : ''; %>
+<!-- Thanh dưới cho điện thoại (theo mẫu giao diện sinh viên) -->
+<nav class="bottom-nav" aria-label="Điều hướng chính">
+  <a class="<%= currentPath === '/sv' ? 'active' : '' %>" href="/sv"><span class="ic"><svg class="ico"><use href="#i-home"/></svg></span><span class="lb">Trang chủ</span></a>
+  <a class="<%= bon('/sv/khao-sat') %>" href="/sv/khao-sat"><span class="ic"><svg class="ico"><use href="#i-list"/></svg><% if (nav.todo) { %><span class="dot"><%= nav.todo %></span><% } %></span><span class="lb">Khảo sát</span></a>
+  <a class="<%= bon('/thong-bao') %>" href="/thong-bao"><span class="ic"><svg class="ico"><use href="#i-bell"/></svg><% if (nav.unread) { %><span class="dot"><%= nav.unread %></span><% } %></span><span class="lb">Thông báo</span></a>
+  <a class="<%= bon('/tai-khoan') %>" href="/tai-khoan"><span class="ic"><svg class="ico"><use href="#i-user"/></svg></span><span class="lb">Tài khoản</span></a>
+</nav>
+<% } %>
+<% if (user) { %>
+<!-- Hộp xác nhận dùng chung cho các nút Xóa / Khóa / Đóng đợt (không dùng confirm() của trình duyệt) -->
+<dialog id="confirmDlg">
+  <form method="post" id="confirmForm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h3 id="confirmTitle">Xác nhận</h3>
+    <p id="confirmText"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-light" data-close-dialog>Hủy</button>
+      <button type="submit" class="btn btn-danger" id="confirmOk">Đồng ý</button>
+    </div>
+  </form>
+</dialog>
+<% } %>
+<script src="/js/app.js"></script>
+<% (locals.scripts || []).forEach(function (src) { %><script src="<%= src %>"></script>
+<% }) %>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập – Khảo sát môn học</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <form class="card auth-card" method="post" action="/dang-nhap" novalidate>
+    <div class="brand2"><img class="logo" src="/img/tvu-logo.png" alt="Logo Đại học Trà Vinh" width="36" height="36">KHẢO SÁT MÔN HỌC</div>
+    <h1>Đăng nhập</h1>
+    <p class="muted">Sinh viên đăng nhập bằng MSSV.</p>
+    <% if (flash) { %><div class="alert mt16 <%= flash.type === 'err' ? 'alert-err' : '' %>" role="status"><%= flash.msg %></div><% } %>
+    <% if (error) { %><div class="alert alert-err mt16" role="alert"><%= error %></div><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (next) { %><input type="hidden" name="next" value="<%= next %>"><% } %>
+    <label for="username">Tên đăng nhập</label>
+    <input class="inp" id="username" name="username" value="<%= username %>" autocomplete="username" required autofocus>
+    <label for="password">Mật khẩu</label>
+    <input class="inp" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary" type="submit">Đăng nhập</button>
+    <p class="hint mt16"><a class="link" href="/quen-mat-khau">Quên mật khẩu?</a></p>
+  </form>
+  <p class="auth-foot">Đồ án cơ sở ngành, Khoa Công nghệ Thông tin, Đại học Trà Vinh. Sinh viên thực hiện: Dương Hữu Minh (DA24TTA).</p>
+</div>
+</body>
+</html>

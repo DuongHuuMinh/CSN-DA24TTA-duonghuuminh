@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<div class="grid2">
+  <div class="card">
+    <div class="card-h"><b>Thông tin tài khoản</b><span class="badge b-blue"><%= user.ten_vai_tro %></span></div>
+    <dl class="detail">
+      <dt>Họ tên</dt><dd><%= user.ho_ten %></dd>
+      <dt>Tên đăng nhập</dt><dd class="code"><%= user.ten_dang_nhap %></dd>
+      <% if (hs.mssv) { %><dt>MSSV</dt><dd><%= hs.mssv %></dd><dt>Lớp</dt><dd><%= hs.lop_sinh_hoat %></dd><% } %>
+      <% if (hs.ma_gv) { %><dt>Mã giảng viên</dt><dd><%= hs.ma_gv %></dd><dt>Học vị</dt><dd><%= hs.hoc_vi || '—' %></dd><% } %>
+    </dl>
+    <p class="hint pad">Họ tên<%= hs.mssv ? ', MSSV và lớp' : '' %> do phòng quản lý cập nhật. Nếu sai, hãy báo quản trị viên.</p>
+  </div>
+  <div class="card pad">
+    <h3>Thông tin liên hệ</h3>
+    <form method="post" action="/tai-khoan" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%- include('../partials/field', { name: 'email', label: 'Email', value: form.email, errors, type: 'email', req: true, hint: 'Email nhận thông báo khảo sát.' }) %>
+      <%- include('../partials/field', { name: 'so_dien_thoai', label: 'Số điện thoại', value: form.so_dien_thoai, errors, type: 'tel' }) %>
+      <div class="form-actions"><button class="btn btn-success" type="submit">Lưu</button></div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

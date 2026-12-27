@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+<%
+  const loc = { ...(hk ? { hk } : {}), ...(gv ? { gv } : {}), ...(mon ? { mon } : {}), ...(q ? { q } : {}) };
+  const link = (t) => '/sv/khao-sat?' + new URLSearchParams({ tab: t, ...loc }).toString();
+  const TABS = [['todo', 'Chưa làm'], ['done', 'Đã làm'], ['late', 'Hết hạn']];
+  const EMPTY = { todo: 'Không còn môn nào cần khảo sát.', done: 'Bạn chưa gửi phiếu nào.', late: 'Không có môn nào hết hạn.' };
+  const dangLoc = Object.keys(loc).length > 0;
+%>
+<form class="bo-loc card" method="get" action="/sv/khao-sat" role="search">
+  <div class="bo-loc-dau"><svg class="ico"><use href="#i-search"/></svg><b>Tìm kiếm</b></div>
+  <div class="bo-loc-luoi">
+    <label>Học kỳ
+      <select name="hk" class="inp" data-autosubmit>
+        <option value="">Tất cả học kỳ</option>
+        <% hks.forEach(h => { %><option value="<%= h.id %>" <%= hk === h.id ? 'selected' : '' %>><%= h.ten %></option><% }) %>
+      </select></label>
+    <label>Giảng viên
+      <select name="gv" class="inp" data-autosubmit>
+        <option value="">Tất cả giảng viên</option>
+        <% gvs.forEach(g => { %><option value="<%= g %>" <%= gv === g ? 'selected' : '' %>><%= g %></option><% }) %>
+      </select></label>
+    <label>Môn học
+      <select name="mon" class="inp" data-autosubmit>
+        <option value="">Tất cả môn học</option>
+        <% mons.forEach(m => { %><option value="<%= m %>" <%= mon === m ? 'selected' : '' %>><%= m %></option><% }) %>
+      </select></label>
+    <label>Trạng thái
+      <select name="tab" class="inp" data-autosubmit>
+        <% TABS.forEach(([k, t]) => { %><option value="<%= k %>" <%= tab === k ? 'selected' : '' %>><%= t %> (<%= count[k] %>)</option><% }) %>
+      </select></label>
+  </div>
+  <div class="bo-loc-cuoi">
+    <label class="search-box"><svg class="ico muted"><use href="#i-search"/></svg><input name="q" value="<%= q %>" placeholder="Từ khóa: tên môn, giảng viên hoặc mã nhóm..." aria-label="Từ khóa" maxlength="100"></label>
+    <button class="btn btn-primary" type="submit">Lọc</button>
+    <% if (dangLoc) { %><a class="btn btn-light" href="/sv/khao-sat?tab=<%= tab %>">Xóa lọc</a><% } %>
+  </div>
+</form>
+<div class="ds-dau">
+  <nav class="tabs" aria-label="Trạng thái">
+    <% TABS.forEach(([k, t]) => { %><a class="tab <%= tab === k ? 'active' : '' %>" href="<%= link(k) %>"><%= t %><span class="n"><%= count[k] %></span></a><% }) %>
+  </nav>
+  <span class="muted">Tổng cộng <b><%= count.todo + count.done + count.late %></b> khảo sát<%= dangLoc ? ' khớp bộ lọc' : '' %></span>
+</div>
+<% if (count.upcoming) { %><p class="hint mb16">Có <%= count.upcoming %> môn thuộc đợt sắp mở, sẽ hiện ở tab Chưa làm khi đến ngày bắt đầu.</p><% } %>
+<% if (tab === 'done' && rows.length) { %>
+<%# Bản sao câu trả lời: nội dung chỉ nằm trong trình duyệt (sessionStorage) của thẻ vừa gửi phiếu, máy chủ không giữ.
+    public/js/app.js chỉ hiện khối này khi bản sao khớp một môn trong danh sách Đã làm. %>
+<div class="card pad ban-sao-box no-print" id="banSaoBox" hidden data-done="<%= rows.map((x) => x.dot_id + '-' + x.lop_id).join(',') %>">
+  <b>Bản sao câu trả lời môn <span id="banSaoMon"></span></b>
+  <p class="muted small mt8">Bản sao này do trình duyệt của bạn giữ tạm lúc gửi phiếu. Hệ thống không lưu liên kết giữa bạn và câu trả lời, nên sau khi bạn xóa bản sao, đăng xuất hoặc đóng thẻ này thì không tải lại được nữa.</p>
+  <div class="form-actions">
+    <button class="btn btn-light" type="button" id="banSaoXoa">Xóa bản sao</button>
+    <button class="btn btn-primary" type="button" id="banSaoIn">Tải bản sao (PDF)</button>
+  </div>
+</div>
+<% } %>
+<% if (!rows.length) { %>
+  <div class="card empty"><%= dangLoc ? 'Không có môn nào khớp bộ lọc.' : EMPTY[tab] %></div>
+<% } else { %>
+<div class="card list">
+  <% rows.forEach((x) => { %><%- include("../partials/course-card", { x }) %><% }) %>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> – Khảo sát môn học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('icons') %>
+<%
+  // Menu theo vai trò. Chỉ liệt kê các trang đã có thật.
+  const on = (p) => currentPath === p || currentPath.startsWith(p + '/') ? 'active' : '';
+  const role = user ? user.vai_tro : null;
+%>
+<div class="app<%= user ? '' : ' no-side' %><%= role === 'sinh_vien' ? ' role-sv' : '' %>">
+  <% if (user) { %>
+  <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true">
+  <aside class="sidebar">
+    <div class="brand"><img class="logo" src="/img/tvu-logo.png" alt="Logo Đại học Trà Vinh" width="36" height="36">KHẢO SÁT MÔN HỌC<label for="navToggle" class="nav-close" title="Đóng menu">✕</label></div>
+    <% if (role === 'admin') { %>
+      <a class="nav-item <%= on('/admin') %>" href="/admin">Bảng điều khiển</a>
+      <div class="menu-title">Quản lý</div>
+      <a class="nav-item <%= on('/monhoc') %>" href="/monhoc">Môn học</a>
+      <a class="nav-item <%= on('/giangvien') %>" href="/giangvien">Giảng viên</a>
+      <a class="nav-item <%= on('/sinhvien') %>" href="/sinhvien">Sinh viên</a>
+      <a class="nav-item <%= on('/hocky') %>" href="/hocky">Học kỳ</a>
+      <a class="nav-item <%= on('/lophocphan') %>" href="/lophocphan">Lớp học phần</a>
+      <a class="nav-item <%= on('/cauhoi') %>" href="/cauhoi">Bộ câu hỏi</a>
+      <a class="nav-item <%= on('/dotkhaosat') %>" href="/dotkhaosat">Đợt khảo sát</a>
+      <a class="nav-item <%= on('/lienhe') %>" href="/lienhe">Liên hệ<% if (nav.lienHe) { %><span class="nav-count"><%= nav.lienHe %></span><% } %></a>
+      <div class="menu-title">Cá nhân</div>
+    <% } else if (role === 'sinh_vien') { %>
+      <a class="nav-item <%= currentPath === '/sv' ? 'active' : '' %>" href="/sv"><svg class="ico"><use href="#i-home"/></svg>Trang chủ</a>
+      <div class="menu-title">Chức năng</div>
+      <a class="nav-item <%= on('/sv/khao-sat') %>" href="/sv/khao-sat"><svg class="ico"><use href="#i-list"/></svg>Danh sách khảo sát<% if (nav.todo) { %><span class="nav-count"><%= nav.todo %></span><% } %></a>
+      <a class="nav-item <%= on('/sv/thong-ke') %>" href="/sv/thong-ke"><svg class="ico"><use href="#i-check"/></svg>Thống kê khảo sát</a>
+      <a class="nav-item <%= on('/thong-bao') %>" href="/thong-bao"><svg class="ico"><use href="#i-bell"/></svg>Thông báo<% if (nav.unread) { %><span class="nav-count"><%= nav.unread %></span><% } %></a>
+      <div class="menu-title">Tài khoản</div>
+      <a class="nav-item <%= on('/lien-he') %>" href="/lien-he"><svg class="ico"><use href="#i-chat"/></svg>Gửi liên hệ</a>
+    <% } else if (role === 'giang_vien') { %>
+      <a class="nav-item <%= on('/gv') %>" href="/gv"><svg class="ico"><use href="#i-teacher"/></svg>Lớp của tôi</a>
+      <a class="nav-item <%= on('/thong-bao') %>" href="/thong-bao"><svg class="ico"><use href="#i-bell"/></svg>Thông báo<% if (nav.unread) { %><span class="nav-count"><%= nav.unread %></span><% } %></a>
+      <div class="menu-title">Tài khoản</div>
+      <a class="nav-item <%= on('/lien-he') %>" href="/lien-he"><svg class="ico"><use href="#i-chat"/></svg>Gửi liên hệ</a>
+    <% } %>
+    <a class="nav-item <%= on('/tai-khoan') %>" href="/tai-khoan"><svg class="ico"><use href="#i-user"/></svg>Tài khoản</a>
+    <a class="nav-item <%= on('/doi-mat-khau') %>" href="/doi-mat-khau"><svg class="ico"><use href="#i-key"/></svg>Đổi mật khẩu</a>
+  </aside>
+  <% } %>
+  <div class="main">
+    <header class="topbar">
+      <% if (locals.back) { %><a class="bell" href="<%= back %>" title="Quay lại" aria-label="Quay lại"><svg class="ico"><use href="#i-back"/></svg></a><% } else if (user) { %><label for="navToggle" class="nav-btn<%= role === 'sinh_vien' ? ' nav-btn-desk' : '' %>" title="Menu">☰</label><% } %>
+      <span class="title"><%= title %></span>
+      <span class="spacer"></span>
+      <% if (user) { %>
+        <% if (role !== 'admin') { %><a class="bell" href="/thong-bao" aria-label="Thông báo"><svg class="ico"><use href="#i-bell"/></svg><% if (nav.unread) { %><span class="dot"><%= nav.unread %></span><% } %></a><% } %>
+        <a class="user" href="/tai-khoan" title="Tài khoản: <%= user.ho_ten %>" aria-label="Tài khoản: <%= user.ho_ten %>"><span class="avatar"><%= user.viet_tat %></span><span class="name"><%= user.ho_ten %><small><%= user.ten_vai_tro %></small></span></a>
+        <form method="post" action="/dang-xuat" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-sm btn-out btn-logout" type="submit" title="Đăng xuất" aria-label="Đăng xuất"><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg><span class="lbl">Đăng xuất</span></button>
+        </form>
+      <% } else { %>
+        <a class="btn btn-sm btn-out" href="/dang-nhap">Đăng nhập</a>
+      <% } %>
+    </header>
+    <main class="content">
+    <% if (flash) { %><div class="alert <%= flash.type === 'err' ? 'alert-err' : '' %>" role="status"><%= flash.msg %></div><% } %>

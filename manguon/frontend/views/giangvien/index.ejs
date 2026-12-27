@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<div class="toolbar">
+  <form class="filters" method="get" action="/giangvien">
+    <input class="inp search" type="search" name="q" value="<%= q %>" placeholder="Tìm theo mã, họ tên, email...">
+    <button class="btn btn-light" type="submit">Tìm</button>
+  </form>
+  <a class="btn btn-success" href="/giangvien/them">+ Thêm giảng viên</a>
+</div>
+<div class="card">
+  <div class="card-h"><b>Danh sách giảng viên</b><span class="muted"><%= total %> giảng viên</span></div>
+  <% if (!rows.length) { %>
+    <p class="empty">Không có giảng viên nào<%= q ? ' khớp từ khóa' : '' %>.</p>
+  <% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mã GV</th><th>Họ tên</th><th>Email</th><th class="c">Số lớp</th><th>Trạng thái</th><th class="r">Thao tác</th></tr></thead>
+    <tbody>
+    <% rows.forEach(g => { %>
+      <tr>
+        <td class="code"><%= g.ma_gv %></td>
+        <td><a class="link" href="/giangvien/<%= g.id %>"><%= g.hoc_vi ? g.hoc_vi + ' ' : '' %><%= g.ho_ten %></a></td>
+        <td><%= g.email %></td>
+        <td class="c"><%= g.so_lop %></td>
+        <td><%- include('../partials/status', { trang_thai: g.trang_thai }) %></td>
+        <td class="r actions">
+          <a class="btn btn-sm btn-light" href="/giangvien/<%= g.id %>">Xem</a>
+          <a class="btn btn-sm btn-primary" href="/giangvien/<%= g.id %>/sua">Sửa</a>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+  <%- include('../partials/pager', { pages, page, qs: 'q=' + encodeURIComponent(q) }) %>
+</div>
+<%- include('../partials/footer') %>

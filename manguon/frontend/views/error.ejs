@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<div class="card pad">
+  <h2><%= title %></h2>
+  <p class="muted mt8"><%= message %></p>
+  <p class="mt16">
+    <% if (user) { %><a class="btn btn-primary" href="/">Về trang chủ</a><% } else { %><a class="btn btn-primary" href="/dang-nhap">Đến trang đăng nhập</a><% } %>
+  </p>
+</div>
+<%- include('partials/footer') %>

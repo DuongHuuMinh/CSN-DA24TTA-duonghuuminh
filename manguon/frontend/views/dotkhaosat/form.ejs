@@ -1,0 +1,101 @@
+<%- include('../partials/header') %>
+<%
+  // Form tạo/sửa đợt, chia 4 mục. Chạy được khi tắt JavaScript (các ô là input thật, server kiểm tra lại toàn bộ);
+  // public/js/app.js chỉ lọc danh sách lớp, đếm số lớp/sinh viên, điền nhanh hạn chót và cập nhật phần tóm tắt.
+  const khoaHk = !isNew && dot.trang_thai !== 'nhap';
+  const monList = [...new Set(lops.map((l) => l.ten_mon))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const gvList = [...new Set(lops.map((l) => l.giang_vien))].sort((a, b) => a.localeCompare(b, 'vi'));
+%>
+<% if (isNew && dots.length) { %>
+<form class="dot-saochep no-print" method="get" action="/dotkhaosat/them">
+  <label for="tu">Sao chép từ đợt trước</label>
+  <select id="tu" name="tu" class="inp">
+    <option value="">Không sao chép, tạo đợt trống</option>
+    <% dots.forEach(d => { %><option value="<%= d.id %>" <%= tuId === d.id ? 'selected' : '' %>><%= d.ten %></option><% }) %>
+  </select>
+  <button class="btn btn-light" type="submit">Lấy thông tin</button>
+  <span class="muted small">Chép tên, lời nhắn, học kỳ và các lớp. Thời gian bạn chọn lại.</span>
+</form>
+<% } %>
+<form method="post" action="<%= action %>" novalidate class="dot-form" id="dotForm">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="card dot-muc">
+    <div class="card-h"><b><span class="dot-so">1</span>Thông tin chung</b></div>
+    <div class="pad">
+      <%- include('../partials/field', { name: 'ten', label: 'Tên đợt', value: dot.ten, errors, req: true, hint: 'Ví dụ: Khảo sát HK1 2026–2027' }) %>
+      <%- include('../partials/select', { name: 'hoc_ky_id', label: 'Học kỳ', value: dot.hoc_ky_id, errors, req: true, items: hks, disabled: khoaHk,
+          hint: khoaHk ? 'Đợt đã mở nên không đổi được học kỳ.' : 'Đổi học kỳ thì danh sách lớp ở mục 3 đổi theo.' }) %>
+      <label for="loi_nhan">Lời nhắn gửi sinh viên</label>
+      <textarea id="loi_nhan" name="loi_nhan" class="inp" rows="3" maxlength="500" placeholder="Ví dụ: Ý kiến của các bạn giúp Khoa cải tiến chất lượng giảng dạy. Mỗi môn mất khoảng 3–4 phút."><%= dot.loi_nhan || '' %></textarea>
+      <% if (errors.loi_nhan) { %><div class="msg"><%= errors.loi_nhan %></div><% } %>
+      <div class="hint">Không bắt buộc, tối đa 500 ký tự. Hiện ở đầu phiếu khảo sát và trong email mở đợt.</div>
+    </div>
+  </section>
+
+  <section class="card dot-muc">
+    <div class="card-h"><b><span class="dot-so">2</span>Thời gian</b></div>
+    <div class="pad">
+      <div class="row2 deu">
+        <div><%- include('../partials/field', { name: 'ngay_bat_dau', label: 'Bắt đầu', value: dot.ngay_bat_dau_input, errors, type: 'datetime-local', req: true }) %></div>
+        <div><%- include('../partials/field', { name: 'han_chot', label: 'Hạn chót', value: dot.han_chot_input, errors, type: 'datetime-local', req: true }) %></div>
+      </div>
+      <div class="dot-nhanh" id="hanNhanh" hidden>
+        <span class="muted small">Đặt nhanh hạn chót sau ngày bắt đầu:</span>
+        <button class="btn btn-light btn-sm" type="button" data-ngay="7">7 ngày</button>
+        <button class="btn btn-light btn-sm" type="button" data-ngay="14">14 ngày</button>
+        <button class="btn btn-light btn-sm" type="button" data-ngay="21">21 ngày</button>
+      </div>
+      <div class="hint">Hệ thống tự gửi email nhắc lúc 8 giờ sáng khi còn 3 ngày và 1 ngày tới hạn chót.</div>
+    </div>
+  </section>
+
+  <section class="card dot-muc">
+    <div class="card-h"><b><span class="dot-so">3</span>Chọn lớp học phần <span class="req">*</span></b><span class="muted" id="lopDem" hidden>Đã chọn <b id="lopSo">0</b> lớp · <b id="svSo">0</b> sinh viên</span></div>
+    <div class="pad">
+      <% if (errors.lop) { %><div class="msg mb16"><%= errors.lop %></div><% } %>
+      <div class="lop-loc" id="lopLoc" hidden>
+        <label>Môn học
+          <select class="inp" id="locMon"><option value="">Tất cả môn</option>
+            <% monList.forEach(m => { %><option><%= m %></option><% }) %></select></label>
+        <label>Giảng viên
+          <select class="inp" id="locGv"><option value="">Tất cả giảng viên</option>
+            <% gvList.forEach(g => { %><option><%= g %></option><% }) %></select></label>
+        <label>Từ khóa
+          <input class="inp" id="locQ" type="search" placeholder="Mã nhóm, tên môn..." maxlength="60"></label>
+      </div>
+      <div class="lop-nut" id="lopNut" hidden>
+        <button class="btn btn-light btn-sm" type="button" id="lopChonHet">Chọn tất cả lớp đang hiện</button>
+        <button class="btn btn-light btn-sm" type="button" id="lopBoHet">Bỏ chọn lớp đang hiện</button>
+        <span class="muted small" id="lopHien"></span>
+      </div>
+      <div class="checklist" id="lopBox">
+        <% lops.forEach(l => { %>
+          <label data-hk="<%= l.hoc_ky_id %>" data-mon="<%= l.ten_mon %>" data-gv="<%= l.giang_vien %>" data-ma="<%= l.ma_lop_hp %>" data-si="<%= l.si_so %>">
+            <input type="checkbox" name="lop" value="<%= l.id %>" <%= dot.lopIds.includes(l.id) ? 'checked' : '' %>>
+            <span><b><%= l.ma_lop_hp %></b> · <%= l.ten_mon %><br><span class="sub"><%= l.giang_vien %> · <%= l.si_so %> sinh viên · <%= (hks.find(h => h.id === l.hoc_ky_id) || {}).ten %></span></span></label>
+        <% }) %>
+        <p class="empty" id="lopEmpty" hidden>Không có lớp nào khớp. Hãy chọn học kỳ hoặc đổi bộ lọc.</p>
+      </div>
+      <div class="hint">Chỉ chọn được lớp thuộc đúng học kỳ của đợt. Lớp đã có sinh viên nộp phiếu thì không bỏ ra được.</div>
+    </div>
+  </section>
+
+  <section class="card dot-muc" id="tomTat" hidden>
+    <div class="card-h"><b><span class="dot-so">4</span>Xem lại trước khi <%= isNew ? 'tạo' : 'lưu' %></b></div>
+    <dl class="detail">
+      <dt>Tên đợt</dt><dd id="ttTen">Chưa nhập</dd>
+      <dt>Học kỳ</dt><dd id="ttHk">Chưa chọn</dd>
+      <dt>Thời gian</dt><dd id="ttTg">Chưa chọn</dd>
+      <dt>Lớp tham gia</dt><dd id="ttLop">Chưa chọn lớp nào</dd>
+      <dt>Lời nhắn</dt><dd id="ttLn" class="pre-line">Không có</dd>
+    </dl>
+    <p class="muted small dot-ghichu"><%= isNew ? 'Đợt được tạo ở trạng thái Nháp. Sinh viên chỉ thấy phiếu sau khi bạn bấm "Mở đợt", lúc đó hệ thống gửi email mở đợt.' : 'Thay đổi được lưu ngay khi bấm Lưu.' %></p>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn btn-light" href="<%= isNew ? '/dotkhaosat' : '/dotkhaosat/' + dot.id %>">Hủy</a>
+    <button class="btn btn-success" type="submit"><%= isNew ? 'Tạo đợt (nháp)' : 'Lưu' %></button>
+  </div>
+</form>
+<%- include('../partials/footer') %>

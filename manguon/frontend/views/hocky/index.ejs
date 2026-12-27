@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<div class="grid2">
+  <div class="card">
+    <div class="card-h"><b>Danh sách học kỳ</b><span class="muted"><%= rows.length %> học kỳ</span></div>
+    <% if (!rows.length) { %><p class="empty">Chưa có học kỳ nào.</p><% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Học kỳ</th><th>Năm học</th><th class="c">Số lớp</th><th class="c">Số đợt</th><th class="r"></th></tr></thead>
+      <tbody><% rows.forEach(h => { %>
+        <tr><td>Học kỳ <%= h.ky === 3 ? '3 (hè)' : h.ky %></td><td><%= h.nam_bat_dau %>–<%= h.nam_bat_dau + 1 %></td>
+          <td class="c"><%= h.so_lop %></td><td class="c"><%= h.so_dot %></td>
+          <td class="r"><% if (!h.so_lop && !h.so_dot) { %><button class="btn btn-sm btn-danger" type="button" data-confirm="/hocky/<%= h.id %>/xoa"
+            data-title="Xóa học kỳ?" data-text="Xóa học kỳ <%= h.ky %> năm học <%= h.nam_bat_dau %>–<%= h.nam_bat_dau + 1 %>." data-ok="Xóa">Xóa</button><% } %></td></tr>
+      <% }) %></tbody>
+    </table></div>
+    <% } %>
+  </div>
+  <div class="card pad">
+    <h3>Thêm học kỳ</h3>
+    <form method="post" action="/hocky/them" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="row2">
+        <div>
+          <label for="ky">Học kỳ <span class="req">*</span></label>
+          <select class="inp <%= errors.ky ? 'err' : '' %>" id="ky" name="ky">
+            <% [1, 2, 3].forEach(k => { %><option value="<%= k %>" <%= Number(form.ky) === k ? 'selected' : '' %>>Học kỳ <%= k === 3 ? '3 (hè)' : k %></option><% }) %>
+          </select>
+          <% if (errors.ky) { %><div class="msg"><%= errors.ky %></div><% } %>
+        </div>
+        <div><%- include('../partials/field', { name: 'nam_bat_dau', label: 'Năm bắt đầu', value: form.nam_bat_dau, errors, type: 'number', req: true, hint: '2026 nghĩa là năm học 2026–2027' }) %></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-success" type="submit">Thêm</button></div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,8 @@
+<%# Phân trang. Tham số: pages, page, qs (chuỗi query không gồm page) %>
+<% if (pages > 1) { %>
+  <div class="pager">
+    <% for (let p = 1; p <= pages; p++) { %>
+      <a class="<%= p === page ? 'on' : '' %>" href="?<%= qs %>&page=<%= p %>"><%= p %></a>
+    <% } %>
+  </div>
+<% } %>

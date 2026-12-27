@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<div class="toolbar">
+  <form class="filters" method="get" action="/sinhvien">
+    <input class="inp search" type="search" name="q" value="<%= q %>" placeholder="Tìm theo MSSV, họ tên, email...">
+    <select class="inp" name="lop" data-autosubmit aria-label="Lớp sinh hoạt">
+      <option value="">Tất cả lớp</option>
+      <% lops.forEach(l => { %><option <%= l === lop ? 'selected' : '' %>><%= l %></option><% }) %>
+    </select>
+    <button class="btn btn-light" type="submit">Tìm</button>
+  </form>
+  <div class="actions">
+    <a class="btn btn-primary" href="/sinhvien/nhap">Nhập từ CSV</a>
+    <a class="btn btn-success" href="/sinhvien/them">+ Thêm sinh viên</a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-h"><b>Danh sách sinh viên</b><span class="muted"><%= total %> sinh viên</span></div>
+  <% if (!rows.length) { %>
+    <p class="empty">Không có sinh viên nào<%= q || lop ? ' khớp bộ lọc' : '' %>.</p>
+  <% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>MSSV</th><th>Họ tên</th><th>Lớp</th><th>Email</th><th>Trạng thái</th><th class="r">Thao tác</th></tr></thead>
+    <tbody>
+    <% rows.forEach(s => { %>
+      <tr>
+        <td class="code"><%= s.mssv %></td>
+        <td><a class="link" href="/sinhvien/<%= s.id %>"><%= s.ho_ten %></a></td>
+        <td><%= s.lop_sinh_hoat %></td>
+        <td><%= s.email %></td>
+        <td><%- include('../partials/status', { trang_thai: s.trang_thai }) %></td>
+        <td class="r actions">
+          <a class="btn btn-sm btn-light" href="/sinhvien/<%= s.id %>">Xem</a>
+          <a class="btn btn-sm btn-primary" href="/sinhvien/<%= s.id %>/sua">Sửa</a>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+  <%- include('../partials/pager', { pages, page, qs: 'q=' + encodeURIComponent(q) + '&lop=' + encodeURIComponent(lop) }) %>
+</div>
+<%- include('../partials/footer') %>

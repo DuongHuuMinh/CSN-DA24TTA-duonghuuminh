@@ -1,0 +1,65 @@
+<%- include('../partials/header') %>
+<%
+  // Phiếu đánh giá. Chạy được cả khi tắt JavaScript: sao và mức khối lượng là nút radio thật,
+  // server kiểm tra lại toàn bộ. JavaScript (public/js/app.js) chỉ đếm tiến độ và báo câu còn thiếu.
+  const isMiss = (id) => missing.includes(id);
+  let tongBatBuoc = 0;
+  phans.forEach((p) => p.cau.forEach((c) => { if (p.loai !== 'mo' && c.bat_buoc) tongBatBuoc++; }));
+%>
+<div class="form-head">
+  <span class="ci-big"><%= vietTatMon(item.ten_mon) %></span>
+  <div class="grow">
+    <b class="fh-title"><%= item.ten_mon %></b>
+    <div class="muted small"><%= item.hoc_vi ? item.hoc_vi + ' ' : 'GV. ' %><%= item.giang_vien %> · Nhóm <%= item.ma_lop_hp %></div>
+    <div class="muted small"><%= item.dot_ten %> · Hạn chót <%= ngayGio(item.han_chot) %></div>
+    <progress class="fbar" id="fbar" max="<%= tongBatBuoc %>" value="0"></progress>
+    <div class="muted small"><span id="cnt">0</span>/<%= tongBatBuoc %> câu bắt buộc</div>
+  </div>
+</div>
+<% if (item.dot_loi_nhan) { %><div class="loi-nhan"><b>Lời nhắn của nhà trường</b><p><%= item.dot_loi_nhan %></p></div><% } %>
+<div class="anon"><svg class="ico"><use href="#i-shield"/></svg>Phiếu ẩn danh: hệ thống không lưu bạn đã chọn gì. Giảng viên chỉ thấy kết quả tổng hợp của lớp.</div>
+<% if (error) { %><div class="alert alert-err" role="alert" id="formErr"><%= error %></div><% } else { %><div class="alert alert-err" role="alert" id="formErr" hidden></div><% } %>
+
+<nav class="partnav" aria-label="Các phần của phiếu">
+  <% phans.forEach(p => { const n = p.cau.filter(c => p.loai !== 'mo' && c.bat_buoc).length; %>
+    <a href="#part-<%= p.ma_phan %>" data-part="<%= p.ma_phan %>">Phần <%= p.ma_phan %><span class="k"><%= n ? `0/${n}` : 'tùy chọn' %></span></a>
+  <% }) %>
+</nav>
+
+<form method="post" action="/sv/khao-sat/<%= item.dot_id %>/<%= item.lop_id %>" id="surveyForm" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% phans.forEach(p => { let nhom = null; %>
+  <section class="part" id="part-<%= p.ma_phan %>" data-part="<%= p.ma_phan %>">
+    <div class="part-h"><b><%= p.tieu_de %></b><% if (p.ghi_chu) { %><div class="muted small"><%= p.ghi_chu %></div><% } %></div>
+    <% p.cau.forEach(c => { const key = 'q' + c.id; const v = answers[key]; %>
+      <% if (c.nhom && c.nhom !== nhom) { nhom = c.nhom; %><div class="group"><%= c.nhom %></div><% } %>
+      <div class="q <%= isMiss(c.id) ? 'miss' : '' %>" data-q="<%= key %>" <%= p.loai !== 'mo' && c.bat_buoc ? 'data-req' : '' %>>
+        <p id="<%= key %>-t"><span class="num"><%= c.ma_cau %></span><%= c.noi_dung %><% if (p.loai !== 'mo' && c.bat_buoc) { %> <span class="req" title="Bắt buộc">*</span><% } %></p>
+        <% if (p.loai === 'sao') { %>
+          <div class="stars" role="radiogroup" aria-labelledby="<%= key %>-t">
+            <span class="star-txt"><%= v ? MUC_SAO[v] : '' %></span>
+            <% for (let s = 5; s >= 1; s--) { %>
+              <input class="sr" type="radio" id="<%= key %>-<%= s %>" name="<%= key %>" value="<%= s %>" <%= v === s ? 'checked' : '' %> data-text="<%= MUC_SAO[s] %>">
+              <label class="star" for="<%= key %>-<%= s %>" title="<%= s %> – <%= MUC_SAO[s] %>"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="sr"><%= s %> sao, <%= MUC_SAO[s] %></span></label>
+            <% } %>
+          </div>
+        <% } else if (p.loai === 'khoi_luong') { %>
+          <div class="seg" role="radiogroup" aria-labelledby="<%= key %>-t">
+            <% for (let s = 1; s <= 5; s++) { %>
+              <input class="sr" type="radio" id="<%= key %>-<%= s %>" name="<%= key %>" value="<%= s %>" <%= v === s ? 'checked' : '' %>>
+              <label for="<%= key %>-<%= s %>" class="<%= s === 3 ? 'mid' : '' %>"><%= MUC_KHOI_LUONG[s] %></label>
+            <% } %>
+          </div>
+          <% if (!c.bat_buoc) { %><span class="ok-tag">Bỏ qua nếu môn không có thực tập</span><% } %>
+        <% } else { %>
+          <textarea class="inp" name="<%= key %>" maxlength="2000" rows="4" placeholder="Nhập ý kiến đóng góp của bạn..." aria-labelledby="<%= key %>-t"><%= v || '' %></textarea>
+          <div class="hint">Tối đa 2000 ký tự. Đừng ghi tên hoặc MSSV của bạn nếu muốn giữ ẩn danh.</div>
+        <% } %>
+      </div>
+    <% }) %>
+  </section>
+  <% }) %>
+  <div class="sticky-submit"><button class="btn btn-success btn-block" type="submit"><svg class="ico"><use href="#i-check"/></svg>Gửi phiếu khảo sát</button>
+  <p class="hint c">Sau khi gửi, bạn không sửa được phiếu.</p></div>
+</form>
+<%- include('../partials/footer') %>

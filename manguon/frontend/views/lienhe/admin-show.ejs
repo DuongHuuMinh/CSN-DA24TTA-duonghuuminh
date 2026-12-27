@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<div class="grid2">
+  <div class="card">
+    <div class="card-h"><b>Liên hệ #<%= lh.id %></b><span class="pill <%= lh.trang_thai === 'da_xu_ly' ? 'done' : 'todo' %>"><%= lh.trang_thai === 'da_xu_ly' ? 'Đã xử lý' : 'Đang xử lý' %></span></div>
+    <dl class="detail">
+      <dt>Người gửi</dt><dd><%= lh.ho_ten %> (<%= lh.ten_dang_nhap %>)</dd>
+      <dt>Vai trò</dt><dd><%= lh.vai_tro === 'sinh_vien' ? 'Sinh viên' : 'Giảng viên' %></dd>
+      <dt>Email</dt><dd><%= lh.email || '—' %></dd>
+      <dt>Loại</dt><dd><%= LOAI[lh.loai] %></dd>
+      <dt>Gửi lúc</dt><dd><%= ngayGio(lh.created_at) %></dd>
+      <dt>Nội dung</dt><dd class="pre"><%= lh.noi_dung %></dd>
+    </dl>
+  </div>
+  <div class="card pad">
+    <% if (lh.trang_thai === 'da_xu_ly') { %>
+      <h3>Đã phản hồi</h3>
+      <p class="pre mt8"><%= lh.phan_hoi %></p>
+      <p class="hint mt8"><%= lh.nguoi_xu_ly || 'Quản trị viên' %> · <%= ngayGio(lh.xu_ly_luc) %></p>
+    <% } else { %>
+      <h3>Trả lời</h3>
+      <form method="post" action="/lienhe/<%= lh.id %>" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="phan_hoi">Nội dung phản hồi <span class="req">*</span></label>
+        <textarea class="inp <%= errors.phan_hoi ? 'err' : '' %>" id="phan_hoi" name="phan_hoi" rows="6" maxlength="1000"><%= phanHoi %></textarea>
+        <% if (errors.phan_hoi) { %><div class="msg"><%= errors.phan_hoi %></div><% } else { %><div class="hint">Người gửi sẽ thấy phản hồi trong mục Liên hệ và Thông báo. Liên hệ chuyển sang "Đã xử lý".</div><% } %>
+        <div class="form-actions"><a class="btn btn-light" href="/lienhe">Quay lại</a><button class="btn btn-success" type="submit">Gửi phản hồi</button></div>
+      </form>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>
