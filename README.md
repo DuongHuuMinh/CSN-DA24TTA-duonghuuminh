@@ -21,7 +21,7 @@ Công nghệ: Node.js, Express, EJS, MySQL/MariaDB, Chart.js 4, Nodemailer, node
 ## Cấu trúc thư mục
 
 ```
-csn-da24tta-duonghuuminh-khaosat/
+CSN-DA24TTA-duonghuuminh/
 ├── README.md          Giới thiệu (file này)
 ├── baocao/            Báo cáo đồ án
 │   ├── word/          Báo cáo Word (.docx)
